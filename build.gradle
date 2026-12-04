@@ -402,3 +402,10 @@ if (propertyBool('publish_to_curseforge')) {
 
 apply from: 'gradle/scripts/publishing.gradle'
 apply from: 'gradle/scripts/extra.gradle'
+
+// Development runs load loose classes and resources, so pass the same configs the packaged manifest declares.
+['runClient', 'runServer'].each { name ->
+    tasks.named(name, JavaExec).configure {
+        propertyStringList('mixin_configs').each { config -> args '--mixin', config }
+    }
+}

@@ -1,0 +1,7 @@
+# IMP-001 migration checks
+
+Use disposable server worlds. The Python tools require nbtlib 2.x. Copy the scripts into the evidence directory before collecting snapshots. Prepare separate pre-installation saves with the vanilla tile and PiTweaks 1.1.1 fast stand. Both need the occupied stand at (0,4,0) above the hopper at (0,3,0).
+
+Run fixtures.py setup WORLD vanilla (or pi) on a copy. Save region/r.0.0.mca as CASE-before.mca. Run the save.json session twice, retaining CASE-after.mca and CASE-reload.mca, then destroy.json and CASE-destroy.mca. From the workflow root, run check.py CASE with the stopped world in workspace/runtime/CASE/server/runtime-test. It compares inventory data, block entities, recovery records and item drops. The screen and collection actions live in verification/toolkit/upgrade.json.
+
+MigrationProbe.java belongs exclusively to the test environment. To run it on a development server, copy the project into a disposable build directory and add this file to src/main/java/verification/alchemy. Build and launch runServer with a disposable flat world. It tests the real hopper as first caller, a capability cached before attachment, a deliberately failing item capability decoder, and a handler retained during an attached tile read. A successful development run prints four ALCHEMY_PROBE PASS messages and stops. For a packaged run, extract only the reobfuscated verification/alchemy classes into a separate probe mod JAR and include it alongside the production mod in a fresh profile. The probe places blocks at (7,120,7) and (7,119,7).

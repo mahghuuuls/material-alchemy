@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.mahghuuuls.materialalchemy.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "mixins.materialalchemy.refmap.json",
+  "mixins": ["BrewingStandTileMixin", "BrewingStandBlockMixin"],
+  "injectors": {"defaultRequire": 1}
+}

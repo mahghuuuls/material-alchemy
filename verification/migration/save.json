@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "timeoutSeconds": 120,
+  "stopSeconds": 30,
+  "steps": [
+    {
+      "action": "start",
+      "side": "server"
+    },
+    {
+      "action": "console",
+      "side": "server",
+      "text": "save-all",
+      "contains": "Saved the world",
+      "timeout": 8
+    },
+    {
+      "action": "stop",
+      "side": "server"
+    }
+  ]
+}

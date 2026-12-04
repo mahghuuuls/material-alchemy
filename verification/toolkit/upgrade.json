@@ -1,0 +1,107 @@
+{
+  "upgrade_screen": {
+    "description": "Inspect the empty stand, seeded legacy items, tooltip and collection.",
+    "result": true,
+    "commands": [
+      "gamerule doTileDrops false",
+      {
+        "toleratedFailures": [
+          "commands.clear.failure"
+        ],
+        "command": "clear @s"
+      },
+      "gamemode creative @s",
+      "tp @s 10.5 4 10.5 0 0",
+      "devtool await chunks 9 9 12 13 200 populated",
+      {
+        "command": "setblock 10 3 12 minecraft:stone",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      {
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ],
+        "command": "setblock 10 4 12 minecraft:air"
+      },
+      {
+        "command": "setblock 10 4 12 minecraft:brewing_stand",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "devtool client face block 10 4 12 down wait=done",
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 8
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot alchemy-items-empty 4 hide=chat,toasts",
+      "devtool await screenshot alchemy-items-empty",
+      "devtool client close wait=done",
+      "setblock 10 4 12 minecraft:air",
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {BrewTime:170s,Fuel:8b,Items:[{Slot:0b,id:\"minecraft:potion\",Count:1b,Damage:0s,tag:{Potion:\"minecraft:water\",display:{Name:\"Saved Water Bottle\"}}},{Slot:3b,id:\"minecraft:sugar\",Count:9b,Damage:0s},{Slot:4b,id:\"minecraft:blaze_powder\",Count:6b,Damage:0s}]}",
+      "devtool client face block 10 4 12 down wait=done",
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 8
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot alchemy-items-stocked 4 hide=chat,toasts",
+      "devtool await screenshot alchemy-items-stocked"
+    ]
+  },
+  "upgrade_collect": {
+    "description": "Collect the physical powder and retain both inventory views.",
+    "result": true,
+    "commands": [
+      "devtool client click slot 4 shift expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client pointer park wait=done",
+      "devtool screenshot alchemy-items-collected 4 hide=chat,toasts",
+      "devtool await screenshot alchemy-items-collected"
+    ]
+  },
+  "upgrade_minimum_hover": {
+    "commands": [
+      "devtool client hover 75 40 ticks=35 item=minecraft:potion expect=com.mahghuuuls.materialalchemy.client.ItemsScreen screenshot=alchemy-items-min-hover park=true wait=done"
+    ],
+    "description": "Read the first bottle at 320 by 240 scaled pixels before collection.",
+    "result": true
+  },
+  "upgrade_tabs": {
+    "description": "Inspect all three tab labels and switch views before returning to shared stock.",
+    "result": true,
+    "commands": [
+      "devtool client hover 246 19 ticks=16 screenshot=alchemy-tab-brew park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client hover 246 45 ticks=16 screenshot=alchemy-tab-items park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client hover 246 71 ticks=16 screenshot=alchemy-tab-recipes park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 6
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot alchemy-view-brew 4 hide=chat,toasts",
+      "devtool await screenshot alchemy-view-brew",
+      "devtool client click button 2 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 6
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot alchemy-view-recipes 4 hide=chat,toasts",
+      "devtool await screenshot alchemy-view-recipes",
+      "devtool client click button 1 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 6
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot alchemy-view-items 4 hide=chat,toasts",
+      "devtool await screenshot alchemy-view-items"
+    ]
+  }
+}
