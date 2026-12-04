@@ -1,0 +1,19 @@
+{
+  "id": "party:night_vision",
+  "name": "Night Vision",
+  "form": "drinkable",
+  "effect": "minecraft:night_vision",
+  "yield": 1,
+  "baseCost": {
+    "minecraft:golden_carrot": 1
+  },
+  "formCost": {},
+  "potency": {
+    "level": 1,
+    "cost": {}
+  },
+  "duration": {
+    "ticks": 1200,
+    "cost": {}
+  }
+}

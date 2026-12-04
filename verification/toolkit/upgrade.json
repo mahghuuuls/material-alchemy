@@ -77,7 +77,7 @@
     "commands": [
       "devtool client hover 246 19 ticks=16 screenshot=alchemy-tab-brew park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       "devtool client hover 246 45 ticks=16 screenshot=alchemy-tab-items park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
-      "devtool client hover 246 71 ticks=16 screenshot=alchemy-tab-recipes park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client hover 246 97 ticks=16 screenshot=alchemy-tab-recipes park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       {
         "command": "devtool client screen wait=done",
@@ -86,7 +86,7 @@
       "devtool client pointer park wait=done",
       "devtool screenshot alchemy-view-brew 4 hide=chat,toasts",
       "devtool await screenshot alchemy-view-brew",
-      "devtool client click button 2 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client click button 3 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       {
         "command": "devtool client screen wait=done",
         "delayTicks": 6

@@ -39,6 +39,7 @@ public class PartyProbe {
             ItemsContainer container=(ItemsContainer)player.openContainer;
             TileEntityBrewingStand tile=(TileEntityBrewingStand)player.world.getTileEntity(new BlockPos(10,4,12));
             try {
+                if (args.length==2 && "reject".equals(args[0])) tile.decrStackSize("bottle".equals(args[1]) ? 2 : 0,1);
                 container.detectAndSendChanges();
                 BrewChannel.Request request=new BrewChannel.Request(container.windowId,ticket(container),"party:fire_resistance",0);
                 NBTTagCompound before=tile.writeToNBT(new NBTTagCompound());
@@ -51,9 +52,14 @@ public class PartyProbe {
                     before=tile.writeToNBT(new NBTTagCompound());
                     container.request(player,request);
                 } else if ("access".equals(args[0])) {
+
                     tile.setLockCode(new LockCode("absent key"));
                     before=tile.writeToNBT(new NBTTagCompound());
                     container.request(player,request);
+                    if (!before.equals(tile.writeToNBT(new NBTTagCompound()))) throw new CommandException("locked confirmation changed stand");
+                    tile.setLockCode(LockCode.EMPTY_CODE);
+                    container.enchantItem(player,ItemsContainer.View.OUTPUT.ordinal());
+                    tile.setLockCode(new LockCode("absent key"));
                     ItemStack moved=container.slotClick(54,0,ClickType.QUICK_MOVE,player);
                     if (!moved.isEmpty()) throw new CommandException("access revoked but collection succeeded");
                 } else throw new CommandException("unknown probe");

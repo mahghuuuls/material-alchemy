@@ -9,6 +9,16 @@ import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import java.util.Locale;
+import java.util.Arrays;
+import java.io.IOException;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.potion.PotionUtils;
+import com.mahghuuuls.materialalchemy.network.BrewChannel;
+import org.lwjgl.input.Mouse;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
@@ -20,7 +30,16 @@ public final class ItemsScreen extends GuiContainer {
     private static final ResourceLocation RECIPE_BOOK = new ResourceLocation("materialalchemy", "textures/gui/recipe_book.png");
 
     private final ItemsContainer stand;
-    private GuiButton brew, next, more;
+    private GuiButton brew, back, previous, next, more;
+    private final GuiButton[] forms = new GuiButton[3];
+    private final GuiButton[] rows = new GuiButton[ItemsContainer.PAGE_SIZE];
+    private static final String[] FORM_NAMES={"drinkable","splash","lingering"};
+    private static final Item[] FORM_ITEMS={Items.POTIONITEM,Items.SPLASH_POTION,Items.LINGERING_POTION};
+    private boolean current() { return data().hasKey("view") && data().getInteger("view")==stand.view().ordinal(); }
+    private boolean details() { return current() && data().hasKey("id"); }
+    private static String tr(String key,Object... args) { return I18n.format("materialalchemy."+key,args); }
+    private NBTTagList costs() { return data().getTagList("costs",10); }
+    private NBTTagList choices() { return data().getTagList("rows",10); }
     private int costPage;
     private net.minecraft.nbt.NBTTagCompound data() { return stand.preview; }
     private static final int BODY_WIDTH = 176;
@@ -36,10 +55,39 @@ public final class ItemsScreen extends GuiContainer {
         super.initGui();
         addButton(new Tab(View.BREW, ItemStack.EMPTY));
         addButton(new Tab(View.ITEMS, new ItemStack(Blocks.CHEST)));
+        addButton(new Tab(View.OUTPUT, new ItemStack(Blocks.HOPPER)));
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
-        brew = addButton(new GuiButton(3, guiLeft+103,guiTop+89,65,16,"Brew"));
-        next = addButton(new GuiButton(4,guiLeft+148,guiTop+15,20,16,">"));
-        more = addButton(new GuiButton(5,guiLeft+82,guiTop+41,18,12,">"));
+        brew = addButton(new GuiButton(20,guiLeft+94,guiTop+99,74,20,""));
+        back = addButton(new GuiButton(ItemsContainer.BACK,guiLeft+128,guiTop+3,40,15,tr("back")));
+        previous = addButton(new GuiButton(ItemsContainer.PREVIOUS,guiLeft+122,guiTop+103,21,16,"<"));
+        next = addButton(new GuiButton(ItemsContainer.NEXT,guiLeft+147,guiTop+103,21,16,">"));
+        more = addButton(new GuiButton(21,guiLeft+148,guiTop+52,20,14,">"));
+        for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,8,23+24*n,20,20));
+        for (int n=0;n<rows.length;n++) rows[n]=addButton(new Entry(30+n,33,25+19*n,135,18));
+    }
+
+    private final class Entry extends GuiButton {
+        Entry(int id,int x,int y,int width,int height) {
+            super(id,guiLeft+x,guiTop+y,width,height,"");
+        }
+        @Override public void drawButton(Minecraft client,int mx,int my,float ticks) {
+            if (!visible) return;
+            hovered=mx>=x && mx<x+width && my>=y && my<y+height;
+            boolean filter=id<30;
+            boolean chosen=filter && data().getInteger("form")==id-ItemsContainer.FORM_FIRST;
+            drawRect(x,y,x+width,y+height,chosen ? 0xff645838 : 0xff8b8b8b);
+            drawRect(x+1,y+1,x+width-1,y+height-1,chosen ? 0xffead599 : hovered ? 0xffebe5d7 : 0xffdcdcdc);
+            ItemStack icon=filter ? new ItemStack(FORM_ITEMS[id-ItemsContainer.FORM_FIRST])
+                    : new ItemStack(choices().getCompoundTagAt(id-30).getCompoundTag("bottle"));
+            RenderHelper.enableGUIStandardItemLighting();
+            itemRender.renderItemAndEffectIntoGUI(icon,x+2,y+(height-16)/2);
+            RenderHelper.disableStandardItemLighting();
+            if (!filter) {
+                String name=choices().getCompoundTagAt(id-30).getString("name");
+                fontRenderer.drawString(fontRenderer.trimStringToWidth(name,width-30),x+22,y+5,0x383838);
+                fontRenderer.drawString(">",x+width-8,y+5,0x635e53);
+            }
+        }
     }
 
     private String title(View view) {
@@ -78,94 +126,117 @@ public final class ItemsScreen extends GuiContainer {
             RenderHelper.enableGUIStandardItemLighting();
             itemRender.renderItemAndEffectIntoGUI(icon, x + 4, y + 4);
             RenderHelper.disableStandardItemLighting();
+            if (view == View.OUTPUT && data().getInteger("output") > 0) {
+                String label=String.valueOf(data().getInteger("output"));
+                fontRenderer.drawStringWithShadow(label,x+23-fontRenderer.getStringWidth(label),y+14,0xffffff);
+            }
         }
     }
 
-    @Override protected void actionPerformed(GuiButton button) {
-        if (button == more) { costPage++; return; }
-        if (button == brew || button == next) {
-            com.mahghuuuls.materialalchemy.network.BrewChannel.CHANNEL.sendToServer(new com.mahghuuuls.materialalchemy.network.BrewChannel.Request(
-                    stand.windowId,data().getLong("ticket"),data().getString("id"),button == brew ? 0 : 1));
-            costPage=0;
-            return;
-        }
-        if (button instanceof Tab && stand.enchantItem(mc.player, button.id)) {
-            mc.playerController.sendEnchantPacket(stand.windowId, button.id);
-        }
+    private void navigate(int action) {
+        if (stand.enchantItem(mc.player,action)) mc.playerController.sendEnchantPacket(stand.windowId,action);
+    }
+    @Override protected void actionPerformed(GuiButton b) {
+        if (b==more) { costPage++; return; }
+        costPage=0;
+        if (b==brew || b.id>=30) {
+            String id=b==brew ? data().getString("id") : choices().getCompoundTagAt(b.id-30).getString("id");
+            BrewChannel.CHANNEL.sendToServer(new BrewChannel.Request(stand.windowId,data().getLong("ticket"),id,b==brew ? 0 : 1));
+        } else navigate(b.id);
     }
 
-    @Override public void drawScreen(int x, int y, float partialTicks) {
-        boolean details = stand.view() != View.ITEMS && data().getInteger("count") > 0;
-        brew.visible = stand.view() == View.BREW && details;
-        brew.enabled = data().getBoolean("ready");
-        brew.displayString = I18n.format("materialalchemy.brew_action",data().getInteger("yield"));
-        next.visible = details && data().getInteger("count") > 1;
-        more.visible = details && data().getTagList("costs",10).tagCount() > 3;
+    @Override public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int delta=Mouse.getEventDWheel();
+        if (delta!=0 && current() && !details() && data().getInteger("pages")>1)
+            navigate(delta>0 ? ItemsContainer.PREVIOUS : ItemsContainer.NEXT);
+    }
+
+    @Override public void drawScreen(int mx,int my,float ticks) {
+        boolean list=current() && !details() && (stand.view()==View.BREW || stand.view()==View.RECIPES);
+        for (GuiButton b:forms) b.visible=list && stand.view()==View.BREW;
+        for (int i=0;i<rows.length;i++) rows[i].visible=list && i<choices().tagCount();
+        brew.visible=details() && stand.view()==View.BREW;
+        brew.enabled=data().getBoolean("ready");
+        brew.displayString=tr("brew_action",data().getInteger("yield"));
+        back.visible=details();
+        more.visible=details() && costs().tagCount()>6;
+        previous.visible=next.visible=list && data().getInteger("pages")>1;
+        previous.enabled=data().getInteger("page")>0;
+        next.enabled=data().getInteger("page")+1<data().getInteger("pages");
         drawDefaultBackground();
-        super.drawScreen(x, y, partialTicks);
-        renderHoveredToolTip(x, y);
-        for (GuiButton tab : buttonList) {
-            if (tab instanceof Tab && tab.isMouseOver()) drawHoveringText(tab.displayString, x, y);
+        super.drawScreen(mx,my,ticks);
+        renderHoveredToolTip(mx,my);
+        for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
+            if (b instanceof Tab) drawHoveringText(b.displayString,mx,my);
+            else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
+            else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
+        }
+        if (details() && mx>=guiLeft+8 && mx<guiLeft+152 && my>=guiTop+66 && my<guiTop+86) {
+            int n=(mx-guiLeft-8)/24 + firstCost();
+            if (n<costs().tagCount()) {
+                NBTTagCompound c=costs().getCompoundTagAt(n);
+                drawHoveringText(Arrays.asList(ingredient(c).getDisplayName(),tr("cost_hint",c.getInteger("have"),c.getInteger("need"))),mx,my);
+            }
         }
     }
 
-    @Override protected void drawGuiContainerBackgroundLayer(float ticks, int x, int y) {
-        GlStateManager.color(1, 1, 1, 1);
+    @Override protected void drawGuiContainerBackgroundLayer(float ticks,int mx,int my) {
+        GlStateManager.color(1,1,1,1);
         mc.getTextureManager().bindTexture(PANEL);
-        drawTexturedModalRect(guiLeft, guiTop, 0, 0, BODY_WIDTH, 125);
-        if (stand.view() != View.ITEMS) {
-            drawRect(guiLeft + 6, guiTop + 16, guiLeft + 170, guiTop + 125, 0xffc6c6c6);
-            GlStateManager.color(1, 1, 1, 1);
+        drawTexturedModalRect(guiLeft,guiTop,0,0,BODY_WIDTH,125);
+        if (stand.view()!=View.ITEMS) {
+            drawRect(guiLeft+6,guiTop+16,guiLeft+170,guiTop+125,0xffc6c6c6);
+            GlStateManager.color(1,1,1,1);
         }
-        if (stand.view() == View.BREW) {
-            drawTexturedModalRect(guiLeft+7,guiTop+107,7,17,162,18);
-        }
-        drawTexturedModalRect(guiLeft, guiTop + 125, 0, 126, BODY_WIDTH, 96);
+        if (stand.view()==View.OUTPUT) drawTexturedModalRect(guiLeft+7,guiTop+22,7,17,162,18);
+        drawTexturedModalRect(guiLeft,guiTop+125,0,126,BODY_WIDTH,96);
     }
-
-    @Override protected void drawGuiContainerForegroundLayer(int x, int y) {
-        fontRenderer.drawString(title(stand.view()), 8, 5, 0x404040);
-        if (stand.view() != View.ITEMS && data().getInteger("count") > 0) drawQuote();
-        else if (stand.view() == View.RECIPES && data().hasKey("count")) fontRenderer.drawString(I18n.format("materialalchemy.empty"),8,17,0x404040);
-        fontRenderer.drawString(I18n.format("container.inventory"), 8, 128, 0x404040);
+    @Override protected void drawGuiContainerForegroundLayer(int x,int y) {
+        fontRenderer.drawString(title(stand.view()),8,5,0x404040);
+        fontRenderer.drawString(I18n.format("container.inventory"),8,128,0x404040);
+        if (!current()) return;
+        if (details()) { drawDetail(); return; }
+        if (stand.view()!=View.BREW && stand.view()!=View.RECIPES) return;
+        if (stand.view()==View.BREW) fontRenderer.drawString(tr(FORM_NAMES[data().getInteger("form")]),34,14,0x404040);
+        if (choices().tagCount()==0) {
+            if (stand.view()==View.RECIPES) fontRenderer.drawSplitString(tr("empty"),8,24,158,0x555555);
+            else if(data().getInteger("count")>0) fontRenderer.drawSplitString(tr("no_affordable"),34,33,130,0x555555);
+        }
     }
+    private int firstCost() { return 6*Math.floorMod(costPage,Math.max(1,(costs().tagCount()+5)/6)); }
+    private ItemStack ingredient(NBTTagCompound c) { return new ItemStack(Item.getByNameOrId(c.getString("item"))); }
 
-    private void right(String label,int y,int color) { fontRenderer.drawString(label,168-fontRenderer.getStringWidth(label),y,color); }
-
-    private void drawQuote() {
-        net.minecraft.nbt.NBTTagCompound quote = data();
-        ItemStack bottle = new ItemStack(quote.getCompoundTag("bottle"));
-        net.minecraft.potion.PotionEffect effect = net.minecraft.potion.PotionUtils.getEffectsFromStack(bottle).get(0);
-        right(I18n.format("materialalchemy.drinkable"),5,0x404040);
-        itemRender.renderItemAndEffectIntoGUI(bottle,7,17);
-        String effectName = I18n.format(effect.getEffectName());
-        String level = Integer.toString(effect.getAmplifier()+1);
-        fontRenderer.drawString(fontRenderer.trimStringToWidth(effectName,next.visible?118:140),27,17,0x302720);
-        String duration = effect.getPotion().isInstant() ? I18n.format("materialalchemy.instant") : net.minecraft.potion.Potion.getPotionDurationString(effect,1f);
-        String summary = I18n.format("materialalchemy.batch_summary",level,duration,quote.getInteger("yield"));
-        fontRenderer.drawString(summary,27,29,0x49443d);
-        if (!effectName.equals(quote.getString("name"))) {
-            int left = 12 + fontRenderer.getStringWidth(title(stand.view()));
-            fontRenderer.drawString(fontRenderer.trimStringToWidth(quote.getString("name"),116-left),left,5,0x59524a);
+    private void drawDetail() {
+        ItemStack bottle=new ItemStack(data().getCompoundTag("bottle"));
+        PotionEffect effect=PotionUtils.getEffectsFromStack(bottle).get(0);
+        String effectName=I18n.format(effect.getEffectName());
+        String formula=data().getString("name");
+        if (!formula.equals(effectName)) {
+            int left = 14 + fontRenderer.getStringWidth(title(stand.view()));
+            fontRenderer.drawString(fontRenderer.trimStringToWidth(formula,124-left),left,5,0x554d44);
         }
-        fontRenderer.drawString(I18n.format("materialalchemy.batch_cost"),8,43,0x404040);
-        right(I18n.format("materialalchemy.counts"),43,0x404040);
-        net.minecraft.nbt.NBTTagList costs = quote.getTagList("costs",10);
-        int page = Math.floorMod(costPage,(costs.tagCount()+2)/3);
-        for (int i=0; i<3 && page*3+i<costs.tagCount(); ++i) {
-            net.minecraft.nbt.NBTTagCompound cost = costs.getCompoundTagAt(page*3+i);
-            ItemStack item = new ItemStack(net.minecraft.item.Item.getByNameOrId(cost.getString("item")));
-            int y = 55 + 11*i;
-            boolean enough = cost.getInteger("have")>=cost.getInteger("need");
-            int color = enough ? 0x35352e : 0x8b221e;
-            fontRenderer.drawString(fontRenderer.trimStringToWidth(item.getDisplayName(),100),12,y,color);
-            right(cost.getInteger("have")+" / "+cost.getInteger("need"),y,color);
+        itemRender.renderItemAndEffectIntoGUI(bottle,8,21);
+        fontRenderer.drawString(fontRenderer.trimStringToWidth(effectName,138),30,20,0x302720);
+        fontRenderer.drawString(tr("fixed_level",effect.getAmplifier()+1),30,32,0x49443d);
+        String duration=effect.getPotion().isInstant()?tr("instant"):tr("duration",net.minecraft.potion.Potion.getPotionDurationString(effect,1f));
+        fontRenderer.drawString(duration,8,45,0x49443d);
+        fontRenderer.drawString(tr("batch_cost"),8,56,0x404040);
+        String shortage="";
+        for (int i=0;i<costs().tagCount();i++) {
+            NBTTagCompound c=costs().getCompoundTagAt(i);
+            ItemStack item=ingredient(c);
+            boolean missing=c.getInteger("have")<c.getInteger("need");
+            if (missing && shortage.isEmpty()) shortage=tr("missing",item.getDisplayName(),c.getInteger("need")-c.getInteger("have"));
+            int pos=i-firstCost();
+            if (pos<0 || pos>=6) continue;
+            int x=8+24*pos;
+            itemRender.renderItemAndEffectIntoGUI(item,x,67);
+            itemRender.renderItemOverlayIntoGUI(fontRenderer,item,x,67,String.valueOf(c.getInteger("need")));
         }
-        if (stand.view() == View.BREW) {
-            int room=quote.getInteger("room");
-            boolean fits = room >= quote.getInteger("yield");
-            String output = fits ? I18n.format("materialalchemy.output") : I18n.format("materialalchemy.output_room",room,quote.getInteger("yield"));
-            fontRenderer.drawString(output,8,95,fits?0x404040:0x8b221e);
-        }
+        int room=data().getInteger("room"), yield=data().getInteger("yield");
+        if (shortage.isEmpty() && room<yield) shortage=tr("output_room",room,yield);
+        if (!shortage.isEmpty()) fontRenderer.drawString(fontRenderer.trimStringToWidth(shortage,160),8,87,0x88201b);
+        if (stand.view()==View.RECIPES) fontRenderer.drawString(tr("yield",yield),8,104,0x404040);
     }
 }

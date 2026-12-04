@@ -1,6 +1,6 @@
 # Drinkable party batch
 
-Copy formulas/fire_resistance.json into the server's config/materialalchemy/formulas directory and restart. The fixture supplies Fire Resistance I for 3:00 and yields three ordinary drinkable potions. Keep this directory out of the production resources.
+Copy all JSON files in formulas/ into the server's config/materialalchemy/formulas directory and restart. The fixture supplies Fire Resistance I for 3:00 and yields three ordinary drinkable potions. Swiftness and Night Vision test the affordable list and the full Recipes list. The success sound is emitted once after committing a batch, and Output holds the bottles. Keep this directory out of the production resources.
 
 Install verification/toolkit/party.json into config/devtool/bundles. Run party_batch, party_ingredient, party_bottle and party_space in a disposable flat world with cheats. The bundles use the stand at (10,4,12), clear the test player's inventory, and capture the Brew and Recipes screens.
 

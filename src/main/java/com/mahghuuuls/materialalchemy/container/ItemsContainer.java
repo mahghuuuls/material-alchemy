@@ -20,14 +20,18 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityBrewingStand;
 
 public final class ItemsContainer extends Container {
-    public enum View { BREW, ITEMS, RECIPES }
+    public enum View { BREW, ITEMS, OUTPUT, RECIPES }
 
     private final TileEntityBrewingStand stand;
     private View view = View.ITEMS;
 
     private final EntityPlayer owner;
     private final PreviewTicket ticket = new PreviewTicket();
-    private int selected;
+    public static final int PAGE_SIZE = 4;
+    public static final int FORM_FIRST = 10, BACK = 13, PREVIOUS = 14, NEXT = 15;
+    private int form, page, selected = -1;
+    private int pageCount = 1;
+    private final java.util.Set<String> listed = new java.util.HashSet<>();
     private boolean refresh = true;
     private NonNullList<ItemStack> last;
     public NBTTagCompound preview = new NBTTagCompound();
@@ -54,7 +58,40 @@ public final class ItemsContainer extends Container {
         NBTTagCompound data = new NBTTagCompound();
         data.setInteger("count",catalog.size());
         data.setLong("ticket",ticket.renew());
-        if (!catalog.isEmpty()) {
+        data.setInteger("view",view.ordinal());
+        data.setInteger("form",form);
+        int bottles = 0;
+        for (int i=StandStorage.INPUTS;i<last.size();i++) bottles += last.get(i).getCount();
+        data.setInteger("output",bottles);
+        listed.clear();
+        if ((view == View.BREW || view == View.RECIPES) && selected < 0) {
+            java.util.Map<Item,Integer> stock = new java.util.HashMap<>();
+            for (int i=0;i<StandStorage.INPUTS;i++) {
+                ItemStack stack=last.get(i);
+                if (!stack.isEmpty()) stock.merge(stack.getItem(),stack.getCount(),Integer::sum);
+            }
+            java.util.List<DrinkableFormula> choices = new java.util.ArrayList<>();
+            for (DrinkableFormula candidate : catalog) {
+                if (view == View.RECIPES || (form == 0 && candidate.cost.entrySet().stream()
+                        .allMatch(e -> stock.getOrDefault(e.getKey(),0) >= e.getValue()))) choices.add(candidate);
+            }
+            pageCount=Math.max(1,(choices.size()+PAGE_SIZE-1)/PAGE_SIZE);
+            page=Math.min(page,pageCount-1);
+            data.setInteger("page",page);
+            data.setInteger("pages",pageCount);
+            NBTTagList rows = new NBTTagList();
+            for (int i=page*PAGE_SIZE;i<Math.min(choices.size(),(page+1)*PAGE_SIZE);i++) {
+                DrinkableFormula choice=choices.get(i);
+                NBTTagCompound row=new NBTTagCompound();
+                row.setString("id",choice.id);
+                row.setString("name",choice.name);
+                row.setTag("bottle",choice.bottle().writeToNBT(new NBTTagCompound()));
+                rows.appendTag(row);
+                listed.add(choice.id);
+            }
+            data.setTag("rows",rows);
+        }
+        if (selected >= 0 && (view == View.BREW || view == View.RECIPES)) {
             DrinkableFormula formula = catalog.get(selected);
             BatchQuote quote = new BatchQuote(formula,last,StandStorage.INPUTS);
             data.setString("id",formula.id);
@@ -81,16 +118,13 @@ public final class ItemsContainer extends Container {
         List<DrinkableFormula> catalog = FormulaCatalog.current();
         detectAndSendChanges();
         if (catalog.isEmpty()) return;
-        DrinkableFormula formula = catalog.get(selected);
-        if (!formula.id.equals(msg.id) || (msg.action != 0 && msg.action != 1) || view == View.ITEMS || (msg.action == 0 && view != View.BREW) || !ticket.consume(msg.ticket)) return;
-        if (msg.action == 0 && view == View.BREW) {
-            ((AlchemyStand)stand).alchemyBrew(formula);
-        } else if (msg.action == 1 && view != View.ITEMS) {
-            for (int step=1; step <= catalog.size(); ++step) {
-                int index = (selected+step) % catalog.size();
-                if (view == View.RECIPES || new BatchQuote(catalog.get(index),snapshot(),StandStorage.INPUTS).affordable) {
-                    selected=index; break;
-                }
+        if (msg.action == 1 && selected < 0 && listed.contains(msg.id) && ticket.consume(msg.ticket)) {
+            for (int i=0;i<catalog.size();i++) if (catalog.get(i).id.equals(msg.id)) { selected=i; break; }
+        } else if (msg.action == 0 && view == View.BREW && selected >= 0
+                && catalog.get(selected).id.equals(msg.id) && ticket.consume(msg.ticket)) {
+            if (((AlchemyStand)stand).alchemyBrew(catalog.get(selected))) {
+                stand.getWorld().playSound(null,stand.getPos(),net.minecraft.init.SoundEvents.BLOCK_BREWING_STAND_BREW,
+                        net.minecraft.util.SoundCategory.BLOCKS,1.0F,1.0F);
             }
         } else return;
 
@@ -103,8 +137,22 @@ public final class ItemsContainer extends Container {
     }
 
     @Override public boolean enchantItem(EntityPlayer player, int id) {
-        if (id < 0 || id >= View.values().length || !canInteractWith(player)) return false;
-        view = View.values()[id];
+        if (!canInteractWith(player)) return false;
+        if (id >= 0 && id < View.values().length) {
+            view = View.values()[id];
+            selected = -1;
+            page = 0;
+        } else if (view == View.BREW && id >= FORM_FIRST && id < FORM_FIRST+3) {
+            form=id-FORM_FIRST;
+            selected=-1;
+            page=0;
+        } else if (view == View.BREW || view == View.RECIPES) {
+            if (id == BACK) selected=-1;
+            else if (id == PREVIOUS) page=Math.max(0,page-1);
+            else if (id == NEXT) page=Math.min(pageCount-1,page+1);
+            else return false;
+        } else return false;
+        refresh=true;
         return true;
     }
 
@@ -119,9 +167,9 @@ public final class ItemsContainer extends Container {
             });
         }
         for (int i = 0; i < 9; ++i) {
-            addSlotToContainer(new Slot(stand,StandStorage.INPUTS+i,8+18*i,108) {
-                @Override public boolean isEnabled() { return view == View.BREW; }
-                @Override public boolean canTakeStack(EntityPlayer player) { return view == View.BREW; }
+            addSlotToContainer(new Slot(stand,StandStorage.INPUTS+i,8+18*i,23) {
+                @Override public boolean isEnabled() { return view == View.OUTPUT; }
+                @Override public boolean canTakeStack(EntityPlayer player) { return view == View.OUTPUT; }
                 @Override public boolean isItemValid(ItemStack stack) { return false; }
             });
         }
@@ -140,13 +188,13 @@ public final class ItemsContainer extends Container {
     @Override public ItemStack slotClick(int index, int button, net.minecraft.inventory.ClickType action, EntityPlayer player) {
         if (player.isSpectator() || !canInteractWith(player)) return ItemStack.EMPTY;
         if (view != View.ITEMS && index >= 0 && index < StandStorage.INPUTS) return ItemStack.EMPTY;
-        if (index >= StandStorage.INPUTS && index < StandStorage.SLOTS && view != View.BREW) return ItemStack.EMPTY;
+        if (index >= StandStorage.INPUTS && index < StandStorage.SLOTS && view != View.OUTPUT) return ItemStack.EMPTY;
         return super.slotClick(index, button, action, player);
     }
 
     @Override public ItemStack transferStackInSlot(EntityPlayer player, int index) {
         if (!canInteractWith(player) || player.isSpectator() || index < 0 || index >= inventorySlots.size() || (index < StandStorage.INPUTS && view != View.ITEMS)
-                || (index >= StandStorage.INPUTS && index < StandStorage.SLOTS && view != View.BREW)
+                || (index >= StandStorage.INPUTS && index < StandStorage.SLOTS && view != View.OUTPUT)
                 || (index >= StandStorage.SLOTS && view != View.ITEMS)) return ItemStack.EMPTY;
         Slot slot = inventorySlots.get(index);
         if (!slot.getHasStack()) return ItemStack.EMPTY;

@@ -1,0 +1,19 @@
+{
+  "id": "party:swiftness",
+  "name": "Swiftness",
+  "form": "drinkable",
+  "effect": "minecraft:speed",
+  "yield": 1,
+  "baseCost": {
+    "minecraft:sugar": 1
+  },
+  "formCost": {},
+  "potency": {
+    "level": 1,
+    "cost": {}
+  },
+  "duration": {
+    "ticks": 1200,
+    "cost": {}
+  }
+}
