@@ -1,0 +1,21 @@
+{
+  "id": "party:fire_resistance",
+  "name": "Fire Resistance",
+  "form": "drinkable",
+  "effect": "minecraft:fire_resistance",
+  "yield": 3,
+  "baseCost": {
+    "minecraft:magma_cream": 1
+  },
+  "formCost": {},
+  "potency": {
+    "level": 1,
+    "cost": {}
+  },
+  "duration": {
+    "ticks": 3600,
+    "cost": {
+      "minecraft:redstone": 1
+    }
+  }
+}

@@ -23,6 +23,11 @@ public final class MaterialAlchemyMod {
 
     @Mod.EventHandler
     public void initialize(FMLInitializationEvent event) {
+        com.mahghuuuls.materialalchemy.network.BrewChannel.register();
         NetworkRegistry.INSTANCE.registerGuiHandler(this, screens);
+    }
+    @Mod.EventHandler
+    public void load(net.minecraftforge.fml.common.event.FMLServerAboutToStartEvent event) {
+        com.mahghuuuls.materialalchemy.catalog.FormulaCatalog.load(net.minecraftforge.fml.common.Loader.instance().getConfigDir().toPath().resolve("materialalchemy/formulas"));
     }
 }

@@ -1,0 +1,215 @@
+{
+  "party_batch": {
+    "commands": [
+      "gamerule doTileDrops false",
+      {
+        "command": "clear @s",
+        "toleratedFailures": [
+          "commands.clear.failure"
+        ]
+      },
+      "gamemode creative @s",
+      "tp @s 10.5 4 10.5 0 0",
+      "devtool await chunks 9 9 12 13 200 populated",
+      {
+        "command": "setblock 10 3 12 minecraft:stone",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-preview 4 hide=chat,toasts",
+      "devtool await screenshot party-preview",
+      "devtool client click button 3 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-brewed 4 hide=chat,toasts",
+      "devtool await screenshot party-brewed",
+      "devtool client click slot 54 shift expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-collected 4 hide=chat,toasts",
+      "devtool await screenshot party-collected",
+      "testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:55b,Count:1b,tag:{CustomPotionEffects:[{Id:12b,Amplifier:0b,Duration:3600}]}},{Slot:56b,Count:1b}]}",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  },
+  "party_ingredient": {
+    "commands": [
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-ingredient 4 hide=chat,toasts",
+      "devtool await screenshot party-ingredient",
+      "devtool client click button 2 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-recipes-ingredient 4 hide=chat,toasts",
+      "devtool await screenshot party-recipes-ingredient",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  },
+  "party_bottle": {
+    "commands": [
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:2b,Damage:0s}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-bottle 4 hide=chat,toasts",
+      "devtool await screenshot party-bottle",
+      "devtool client click button 2 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-recipes-bottle 4 hide=chat,toasts",
+      "devtool await screenshot party-recipes-bottle",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  },
+  "party_space": {
+    "commands": [
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s},{Slot:54b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:55b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:56b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:57b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:58b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:59b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:60b,id:\"minecraft:potion\",Count:1b,Damage:0s}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-space 4 hide=chat,toasts",
+      "devtool await screenshot party-space",
+      "devtool client click button 2 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-recipes-space 4 hide=chat,toasts",
+      "devtool await screenshot party-recipes-space",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  }
+}

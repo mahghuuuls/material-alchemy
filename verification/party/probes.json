@@ -1,0 +1,151 @@
+{
+  "probe_ingredient": {
+    "commands": [
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "partyprobe reject",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  },
+  "probe_bottle": {
+    "commands": [
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:2b,Damage:0s}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "partyprobe reject",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  },
+  "probe_space": {
+    "commands": [
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s},{Slot:54b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:55b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:56b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:57b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:58b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:59b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:60b,id:\"minecraft:potion\",Count:1b,Damage:0s}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "partyprobe reject",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  },
+  "probe_replay": {
+    "commands": [
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:0b,id:\"minecraft:magma_cream\",Count:2b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:2b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:6b,Damage:0s}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "partyprobe replay",
+      "partyprobe access",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  }
+}

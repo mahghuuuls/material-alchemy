@@ -1,0 +1,20 @@
+allprojects {
+    afterEvaluate {
+        def main = sourceSets.main
+        def probe = tasks.register('compilePartyProbe', JavaCompile) {
+            dependsOn tasks.named('classes')
+            source fileTree('verification/party/probe')
+            classpath = main.compileClasspath + main.output
+            destinationDirectory = layout.buildDirectory.dir('party-probe/classes')
+            sourceCompatibility = '1.8'
+            targetCompatibility = '1.8'
+            javaCompiler = tasks.named('compileJava').get().javaCompiler
+        }
+        tasks.register('partyProbeJar', Jar) {
+            dependsOn probe
+            from probe.map { it.destinationDirectory }
+            destinationDirectory = layout.buildDirectory.dir('party-probe')
+            archiveFileName = 'party-probe-dev.jar'
+        }
+    }
+}

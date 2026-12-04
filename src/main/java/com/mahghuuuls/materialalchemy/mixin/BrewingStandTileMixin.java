@@ -75,6 +75,15 @@ public abstract class BrewingStandTileMixin extends TileEntityLockable implement
         if (legacy && !alchemyUnreadable && world != null && !world.isRemote) markDirty();
     }
 
+    @Override public boolean alchemyBrew(com.mahghuuuls.materialalchemy.catalog.DrinkableFormula formula) {
+        if (world == null || world.isRemote || !alchemyCanOpen()) return false;
+        com.mahghuuuls.materialalchemy.brewing.BatchQuote quote = new com.mahghuuuls.materialalchemy.brewing.BatchQuote(formula, brewingItemStacks, StandStorage.INPUTS);
+        if (!quote.canBrew(formula)) return false;
+        brewingItemStacks = quote.after;
+        markDirty();
+        return true;
+    }
+
     @Override public boolean alchemyCanOpen() {
         return alchemyEnsure() && !alchemyUnreadable;
     }
