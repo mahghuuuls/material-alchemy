@@ -57,13 +57,30 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.ITEMS, new ItemStack(Blocks.CHEST)));
         addButton(new Tab(View.OUTPUT, new ItemStack(Blocks.HOPPER)));
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
-        brew = addButton(new GuiButton(20,guiLeft+94,guiTop+99,74,20,""));
+        brew = addButton(new BrewButton(guiLeft+(BODY_WIDTH-48)/2, guiTop+99));
         back = addButton(new BackArrow(guiLeft+154, guiTop+3));
         previous = addButton(new GuiButton(ItemsContainer.PREVIOUS,guiLeft+122,guiTop+103,21,16,"<"));
         next = addButton(new GuiButton(ItemsContainer.NEXT,guiLeft+147,guiTop+103,21,16,">"));
-        more = addButton(new GuiButton(21,guiLeft+148,guiTop+41,20,14,">"));
+        more = addButton(new GuiButton(21,guiLeft+148,guiTop+65,20,14,">"));
         for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,8,23+24*n,20,20));
         for (int n=0;n<rows.length;n++) rows[n]=addButton(new Entry(30+n,33,25+19*n,135,18));
+    }
+
+    private final class BrewButton extends GuiButton {
+        BrewButton(int x, int y) { super(20,x,y,48,20,""); }
+
+        @Override public void drawButton(Minecraft client,int mx,int my,float ticks) {
+            if (!visible) return;
+            super.drawButton(client,mx,my,ticks);
+            int ink = enabled ? 0xffc7f09a : 0xff777777;
+            for (int i=0;i<4;i++) drawRect(x+6+i,y+9+i,x+8+i,y+11+i,ink);
+            for (int i=0;i<7;i++) drawRect(x+10+i,y+11-i,x+12+i,y+13-i,ink);
+            ItemStack bottle = new ItemStack(data().getCompoundTag("bottle"));
+            RenderHelper.enableGUIStandardItemLighting();
+            itemRender.renderItemAndEffectIntoGUI(bottle,x+23,y+2);
+            itemRender.renderItemOverlayIntoGUI(fontRenderer,bottle,x+23,y+2,String.valueOf(data().getInteger("yield")));
+            RenderHelper.disableStandardItemLighting();
+        }
     }
 
     private static final class BackArrow extends GuiButton {
@@ -174,7 +191,6 @@ public final class ItemsScreen extends GuiContainer {
         for (int i=0;i<rows.length;i++) rows[i].visible=list && i<choices().tagCount();
         brew.visible=details() && stand.view()==View.BREW;
         brew.enabled=data().getBoolean("ready");
-        brew.displayString=tr("brew_action",data().getInteger("yield"));
         back.visible=details();
         more.visible=details() && costs().tagCount()>6;
         previous.visible=next.visible=list && data().getInteger("pages")>1;
@@ -185,10 +201,11 @@ public final class ItemsScreen extends GuiContainer {
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b.displayString,mx,my);
+            else if (b==brew) drawHoveringText(tr("brew_action",data().getInteger("yield"),new ItemStack(data().getCompoundTag("bottle")).getDisplayName()),mx,my);
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
         }
-        if (details() && mx>=guiLeft+8 && mx<guiLeft+152 && my>=guiTop+57 && my<guiTop+77) {
+        if (details() && mx>=guiLeft+8 && mx<guiLeft+152 && my>=guiTop+64 && my<guiTop+84) {
             int n=(mx-guiLeft-8)/24 + firstCost();
             if (n<costs().tagCount()) {
                 NBTTagCompound c=costs().getCompoundTagAt(n);
@@ -233,9 +250,10 @@ public final class ItemsScreen extends GuiContainer {
         }
         itemRender.renderItemAndEffectIntoGUI(bottle,8,21);
         fontRenderer.drawString(fontRenderer.trimStringToWidth(effectName,138),30,20,0x302720);
-        fontRenderer.drawString(tr("fixed_level",effect.getAmplifier()+1),30,32,0x49443d);
+        fontRenderer.drawString(tr("type",tr(FORM_NAMES[bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0])),30,31,0x49443d);
+        fontRenderer.drawString(tr("fixed_level",effect.getAmplifier()+1),30,42,0x49443d);
         String duration=effect.getPotion().isInstant()?tr("instant"):tr("duration",net.minecraft.potion.Potion.getPotionDurationString(effect,1f));
-        fontRenderer.drawString(duration,8,45,0x49443d);
+        fontRenderer.drawString(duration,30,53,0x49443d);
         String shortage="";
         for (int i=0;i<costs().tagCount();i++) {
             NBTTagCompound c=costs().getCompoundTagAt(i);
@@ -245,8 +263,8 @@ public final class ItemsScreen extends GuiContainer {
             int pos=i-firstCost();
             if (pos<0 || pos>=6) continue;
             int x=8+24*pos;
-            itemRender.renderItemAndEffectIntoGUI(item,x,58);
-            itemRender.renderItemOverlayIntoGUI(fontRenderer,item,x,58,String.valueOf(c.getInteger("need")));
+            itemRender.renderItemAndEffectIntoGUI(item,x,65);
+            itemRender.renderItemOverlayIntoGUI(fontRenderer,item,x,65,String.valueOf(c.getInteger("need")));
         }
         int room=data().getInteger("room"), yield=data().getInteger("yield");
         if (shortage.isEmpty() && room<yield) shortage=tr("output_room",room,yield);
