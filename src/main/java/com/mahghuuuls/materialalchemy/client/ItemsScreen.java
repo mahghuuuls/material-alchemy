@@ -90,12 +90,12 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.OUTPUT, new ItemStack(Blocks.HOPPER)));
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
         brew = addButton(new BrewButton(guiLeft+DETAIL_LEFT, guiTop+82));
-        nextLevel=addButton(new GuiButton(22,guiLeft+151,guiTop+16,17,12,">"));
-        nextDuration=addButton(new GuiButton(23,guiLeft+151,guiTop+28,17,10,">"));
-        back = addButton(new BackArrow(guiLeft+8, guiTop+3));
-        previous = addButton(new GuiButton(ItemsContainer.PREVIOUS,guiLeft+122,guiTop+103,21,16,"<"));
-        next = addButton(new GuiButton(ItemsContainer.NEXT,guiLeft+147,guiTop+103,21,16,">"));
-        more = addButton(new GuiButton(21,guiLeft+148,guiTop+60,20,14,">"));
+        nextLevel=addButton(new PageArrow(22,guiLeft+152,guiTop+15,1));
+        nextDuration=addButton(new PageArrow(23,guiLeft+152,guiTop+30,1));
+        back = addButton(new PageArrow(ItemsContainer.BACK,guiLeft+8,guiTop+3,-1));
+        previous = addButton(new PageArrow(ItemsContainer.PREVIOUS,guiLeft+32,guiTop+105,-1));
+        next = addButton(new PageArrow(ItemsContainer.NEXT,guiLeft+152,guiTop+105,1));
+        more = addButton(new PageArrow(21,guiLeft+151,guiTop+62,1));
         for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,8,23+24*n,20,20));
         for (int n=0;n<rows.length;n++) rows[n]=addButton(new Entry(30+n,33,25+19*n,135,18));
     }
@@ -114,18 +114,26 @@ public final class ItemsScreen extends GuiContainer {
         }
     }
 
-    private static final class BackArrow extends GuiButton {
-        BackArrow(int x, int y) { super(ItemsContainer.BACK,x,y,14,12,tr("back")); }
+    private static final class PageArrow extends GuiButton {
+        private final int direction;
 
-        @Override public void drawButton(Minecraft client,int mx,int my,float ticks) {
+        PageArrow(int id, int x, int y, int direction) {
+            super(id, x, y, 14, 12, "");
+            this.direction = direction;
+        }
+
+        @Override public void drawButton(Minecraft client, int mouseX, int mouseY, float ticks) {
             if (!visible) return;
-            hovered = mx >= x && mx < x+width && my >= y && my < y+height;
-            drawRect(x,y,x+width,y+height,0xff797979);
-            drawRect(x,y,x+width-1,y+height-1,0xfff1f1f1);
-            drawRect(x+1,y+1,x+width-1,y+height-1,hovered ? 0xffdfdfdf : 0xffc6c6c6);
-            for (int row=0; row<6; row++) {
-                int left=x+7-Math.min(row,5-row);
-                drawRect(left,y+3+row,left+2,y+4+row,hovered ? 0xff59436e : 0xff484848);
+            hovered = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
+            int face = enabled && hovered ? 0xffdfdfdf : 0xffc6c6c6;
+            drawRect(x, y, x + width, y + height, enabled ? 0xff797979 : 0xffaaaaaa);
+            drawRect(x, y, x + width - 1, y + height - 1, enabled ? 0xfff1f1f1 : 0xffd5d5d5);
+            drawRect(x + 1, y + 1, x + width - 1, y + height - 1, face);
+            int color = !enabled ? 0xffa5a5a5 : hovered ? 0xff59436e : 0xff484848;
+            for (int row = 0; row < 6; row++) {
+                int inset = Math.min(row, 5 - row);
+                int left = x + (direction > 0 ? 5 + inset : 7 - inset);
+                drawRect(left, y + 3 + row, left + 2, y + 4 + row, color);
             }
         }
     }
@@ -289,7 +297,7 @@ public final class ItemsScreen extends GuiContainer {
         }
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
-            if (b instanceof Tab || b==back) drawHoveringText(b.displayString,mx,my);
+            if (b instanceof Tab || b==back) drawHoveringText(b==back ? tr("back") : b.displayString,mx,my);
             else if (b==nextLevel || b==nextDuration) drawHoveringText(tr(b==nextLevel ? "next_level" : "next_duration"),mx,my);
             else if (b==previous || b==next || b==more) drawHoveringText(tr(b==previous ? "previous_page" : b==next ? "next_page" : "more_costs"),mx,my);
             else if (b==brew) drawBrewTooltip(mx,my);
@@ -370,7 +378,10 @@ public final class ItemsScreen extends GuiContainer {
         if (details()) { drawDetail(); return; }
         if (stand.view()!=View.BREW && stand.view()!=View.RECIPES) return;
         if (stand.view()==View.BREW) fontRenderer.drawString(tr(FORM_NAMES[data().getInteger("form")]),34,14,0x404040);
-        if (pages()>1) fontRenderer.drawString(tr("page",page()+1,pages()),8,108,0x49443d);
+        if (pages()>1) {
+            String label=tr("page",page()+1,pages());
+            fontRenderer.drawString(label,99-fontRenderer.getStringWidth(label)/2,108,0x49443d);
+        }
         if (directoryOpen() && data().getInteger("count")>0) {
             String count=tr(directory.matches.size()==1 ? "one_effect" : "effect_count",directory.matches.size());
             fontRenderer.drawString(count,168-fontRenderer.getStringWidth(count),5,0x49443d);
@@ -416,11 +427,14 @@ public final class ItemsScreen extends GuiContainer {
         int form=bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0;
         String duration=BottleDescription.duration(bottle,effect);
         if (form==0 || effect.getPotion().isInstant()) {
-            fontRenderer.drawString(tr("form_duration",tr(FORM_NAMES[form]),duration),30,30,0x49443d);
+            String line=tr("form_duration",tr(FORM_NAMES[form]),duration);
+            nextDuration.x=guiLeft+Math.min(152,34+fontRenderer.getStringWidth(line));
+            fontRenderer.drawString(line,30,32,0x49443d);
         } else {
-            fontRenderer.drawString(tr(FORM_NAMES[form]),30,28,0x49443d);
+            nextDuration.x=guiLeft+152;
+            fontRenderer.drawString(tr(FORM_NAMES[form]),30,29,0x49443d);
             int left=nextDuration.visible ? 8 : 30;
-            float durationScale=Math.min(1.0F,(168-left)/(float)Math.max(1,fontRenderer.getStringWidth(duration)));
+            float durationScale=Math.min(1.0F,((nextDuration.visible ? 149 : 168)-left)/(float)Math.max(1,fontRenderer.getStringWidth(duration)));
             GlStateManager.pushMatrix();
             GlStateManager.translate(left,39,0);
             GlStateManager.scale(durationScale,durationScale,1);
