@@ -36,9 +36,9 @@ class DeliveryTest {
     }
 
     @Test void positivePartialSecondsRemainVisible() {
-        for(int i : new int[]{1,19,20,21,2401}) {
+        for(int i : new int[]{1,19,20,21,2401,16777219}) {
             ItemStack b=DrinkableBottle.make(MobEffects.SPEED,1,i,0);
-            String expected=i==1 ? "0:00.05" : i==19 ? "0:00.95" : i==20 ? "0:01" : i==21 ? "0:01.05" : "2:00.05";
+            String expected=i==1 ? "0:00.05" : i==19 ? "0:00.95" : i==20 ? "0:01" : i==21 ? "0:01.05" : i==2401 ? "2:00.05" : "13981:00.95";
             assertEquals(expected,BottleDescription.duration(b,BottleDescription.markedEffect(b)));
         }
     }

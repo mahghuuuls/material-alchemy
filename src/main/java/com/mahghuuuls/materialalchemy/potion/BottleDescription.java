@@ -3,7 +3,7 @@ package com.mahghuuuls.materialalchemy.potion;
 import java.util.List;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
-import net.minecraft.potion.Potion;
+import net.minecraft.util.StringUtils;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.util.text.translation.I18n;
@@ -35,7 +35,7 @@ public final class BottleDescription {
 
     public static String duration(ItemStack bottle,PotionEffect effect) {
         if (effect.getPotion().isInstant()) return I18n.translateToLocal("materialalchemy.instant");
-        String time=Potion.getPotionDurationString(effect,1.0F);
+        String time=StringUtils.ticksToElapsedTime(effect.getDuration());
         int remainder=effect.getDuration()%20;
         if (remainder!=0) {
             int hundredths=remainder*5;

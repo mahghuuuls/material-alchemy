@@ -61,7 +61,7 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
         brew = addButton(new BrewButton(guiLeft+DETAIL_LEFT, guiTop+82));
         nextLevel=addButton(new GuiButton(22,guiLeft+151,guiTop+16,17,12,">"));
-        nextDuration=addButton(new GuiButton(23,guiLeft+151,guiTop+29,17,12,">"));
+        nextDuration=addButton(new GuiButton(23,guiLeft+151,guiTop+28,17,10,">"));
         back = addButton(new BackArrow(guiLeft+8, guiTop+3));
         previous = addButton(new GuiButton(ItemsContainer.PREVIOUS,guiLeft+122,guiTop+103,21,16,"<"));
         next = addButton(new GuiButton(ItemsContainer.NEXT,guiLeft+147,guiTop+103,21,16,">"));
@@ -325,7 +325,13 @@ public final class ItemsScreen extends GuiContainer {
             fontRenderer.drawString(tr("form_duration",tr(FORM_NAMES[form]),duration),30,30,0x49443d);
         } else {
             fontRenderer.drawString(tr(FORM_NAMES[form]),30,28,0x49443d);
-            fontRenderer.drawString(duration,nextDuration.visible ? 8 : 30,37,0x49443d);
+            int left=nextDuration.visible ? 8 : 30;
+            float scale=Math.min(1.0F,(168-left)/(float)Math.max(1,fontRenderer.getStringWidth(duration)));
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(left,39,0);
+            GlStateManager.scale(scale,scale,1);
+            fontRenderer.drawString(duration,0,0,0x49443d);
+            GlStateManager.popMatrix();
         }
         GlStateManager.disableLighting();
         fontRenderer.drawString(tr("ingredients"),DETAIL_LEFT,47,DETAIL_TEXT_COLOR);
