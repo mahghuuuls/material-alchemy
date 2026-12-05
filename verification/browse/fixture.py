@@ -22,6 +22,7 @@ def catalog(folder,extended=False):
             f=dict(id='expedition:'+key+'_'+form,name=name,effect=effect,form=form,baseCost={'minecraft:'+base:1},
                    potency=list(levels),formCost={} if n==0 else {'minecraft:'+('gunpowder' if n==1 else 'dragon_breath'):1})
             f['yield']=3
+            if key=='instant_health' and form=='splash':f['name']='Splash Healing'
             if key not in ['instant_health','instant_damage','saturation','curse']:f['duration']=list(times)
             write(folder/'formulas'/('%03d-%s.json'%(i,form)),f)
             if key=='fire_resistance' and n==0:

@@ -33,22 +33,37 @@ public final class ItemsContainer extends Container {
     private int form, page, selected = -1;
     private String recipeEffect = "";
     private boolean indexSent;
-    public final java.util.List<Integer> clientEffects = new java.util.ArrayList<>();
+    public final Map<Integer,java.util.Set<String>> clientEffects = new java.util.HashMap<>();
+    public int directoryRevision;
 
     public void receivePreview(NBTTagCompound data) {
-        if (data.hasKey("effectChunk")) {
-            if (data.getBoolean("first")) clientEffects.clear();
-            for (int effect : data.getIntArray("effectChunk")) clientEffects.add(effect);
-        } else preview = data;
+        if (!data.hasKey("effectChunk")) {
+            preview = data;
+            return;
+        }
+        NBTTagList rows = data.getTagList("effectChunk", 10);
+        for (int i = 0; i < rows.tagCount(); i++) {
+            NBTTagCompound row = rows.getCompoundTagAt(i);
+            clientEffects.computeIfAbsent(row.getInteger("effect"), k -> new java.util.HashSet<>())
+                    .add(row.getString("name").toLowerCase(java.util.Locale.ROOT));
+        }
+        directoryRevision++;
     }
 
     private void sendEffectIndex(EntityPlayerMP player) {
-        int[] ids = FormulaCatalog.byEffect().values().stream()
-                .mapToInt(group -> net.minecraft.potion.Potion.getIdFromPotion(group.get(0).first().effect)).toArray();
-        for (int i = 0; i < ids.length; i += 256) {
+        List<FormulaOptions> formulas = FormulaCatalog.current();
+        // The loader bounds names to 80 characters. Limit each packet to 64 formula names.
+        for (int start = 0; start < formulas.size(); start += 64) {
+            NBTTagList rows = new NBTTagList();
+            for (int i = start; i < Math.min(start + 64, formulas.size()); i++) {
+                DrinkableFormula formula = formulas.get(i).first();
+                NBTTagCompound row = new NBTTagCompound();
+                row.setInteger("effect", net.minecraft.potion.Potion.getIdFromPotion(formula.effect));
+                row.setString("name", formula.name);
+                rows.appendTag(row);
+            }
             NBTTagCompound chunk = new NBTTagCompound();
-            chunk.setBoolean("first", i == 0);
-            chunk.setIntArray("effectChunk", java.util.Arrays.copyOfRange(ids, i, Math.min(i + 256, ids.length)));
+            chunk.setTag("effectChunk", rows);
             BrewChannel.CHANNEL.sendTo(new BrewChannel.Preview(windowId, chunk), player);
         }
         indexSent = true;
@@ -152,6 +167,11 @@ public final class ItemsContainer extends Container {
 
     public void request(EntityPlayerMP player, BrewChannel.Request msg) {
         if ((player.isSpectator() && msg.action == 0) || windowId != msg.window || player.openContainer != this || player != owner || !canInteractWith(player)) return;
+        if (msg.action >= 16 && msg.action <= 16 + NEXT) {
+            enchantItem(player, msg.action - 16);
+            detectAndSendChanges();
+            return;
+        }
         List<FormulaOptions> catalog = FormulaCatalog.current();
         detectAndSendChanges();
         if (catalog.isEmpty()) return;

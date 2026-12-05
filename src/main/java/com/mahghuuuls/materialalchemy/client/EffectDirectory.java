@@ -14,7 +14,9 @@ final class EffectDirectory {
     static final class Entry {
         final String id, name;
         final ItemStack icon;
-        Entry(Potion potion) {
+        final java.util.Set<String> aliases;
+        Entry(Potion potion, java.util.Set<String> aliases) {
+            this.aliases = aliases;
             id = potion.getRegistryName().toString();
             name = I18n.format(potion.getName());
             icon = DrinkableBottle.make(potion, 1, 20, 0);
@@ -27,22 +29,22 @@ final class EffectDirectory {
     private int received = -1;
     int page;
 
-    void update(List<Integer> ids, String text) {
-        if (received != ids.size()) {
+    void update(java.util.Map<Integer,java.util.Set<String>> ids, int revision, String text) {
+        if (received != revision) {
             all.clear();
-            for (int id : ids) {
+            for (int id : ids.keySet()) {
                 Potion effect = Potion.getPotionById(id);
-                if (effect != null) all.add(new Entry(effect));
+                if (effect != null) all.add(new Entry(effect, ids.get(id)));
             }
             all.sort(Comparator.comparing((Entry e) -> e.name, String.CASE_INSENSITIVE_ORDER).thenComparing(e -> e.id));
-            received = ids.size();
+            received = revision;
             lastQuery = null;
         }
         String query = text.trim().toLowerCase(Locale.ROOT);
         if (query.equals(lastQuery)) return;
         matches.clear();
         for (Entry entry : all) {
-            if (matches(entry.name,entry.id,query)) matches.add(entry);
+            if (matches(entry.name,entry.id,query) || entry.aliases.stream().anyMatch(alias -> alias.contains(query))) matches.add(entry);
         }
         lastQuery = query;
         page = 0;

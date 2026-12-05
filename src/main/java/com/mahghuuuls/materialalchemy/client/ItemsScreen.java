@@ -207,7 +207,8 @@ public final class ItemsScreen extends GuiContainer {
             return;
         }
         search.setFocused(false);
-        if (stand.enchantItem(mc.player,action)) mc.playerController.sendEnchantPacket(stand.windowId,action);
+        if (stand.enchantItem(mc.player,action))
+            BrewChannel.CHANNEL.sendToServer(new BrewChannel.Request(stand.windowId,0,"",16+action));
     }
     @Override protected void actionPerformed(GuiButton b) {
         brewCosts.reset();
@@ -219,6 +220,8 @@ public final class ItemsScreen extends GuiContainer {
             return;
         }
         if (b.id>=30 && directoryOpen()) {
+            directory.update(stand.clientEffects,stand.directoryRevision,search.getText());
+            if (directory.page*rows.length+b.id-30 >= directory.matches.size()) return;
             search.setFocused(false);
             BrewChannel.CHANNEL.sendToServer(new BrewChannel.Request(stand.windowId,data().getLong("ticket"),entry(b.id-30).id,4));
             return;
@@ -256,7 +259,7 @@ public final class ItemsScreen extends GuiContainer {
     @Override public void drawScreen(int mx,int my,float ticks) {
         boolean list=current() && !details() && (stand.view()==View.BREW || stand.view()==View.RECIPES);
         for (GuiButton b:forms) b.visible=list && stand.view()==View.BREW;
-        if (directoryOpen()) directory.update(stand.clientEffects,search.getText());
+        if (directoryOpen()) directory.update(stand.clientEffects,stand.directoryRevision,search.getText());
         boolean recipes=recipesList();
         int visible=directoryOpen() ? directory.matches.size()-directory.page*rows.length : choices().tagCount();
         for (int i=0;i<rows.length;i++) {
@@ -288,6 +291,7 @@ public final class ItemsScreen extends GuiContainer {
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b.displayString,mx,my);
             else if (b==nextLevel || b==nextDuration) drawHoveringText(tr(b==nextLevel ? "next_level" : "next_duration"),mx,my);
+            else if (b==previous || b==next || b==more) drawHoveringText(tr(b==previous ? "previous_page" : b==next ? "next_page" : "more_costs"),mx,my);
             else if (b==brew) drawBrewTooltip(mx,my);
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(rowName(b.id-30),mx,my);
