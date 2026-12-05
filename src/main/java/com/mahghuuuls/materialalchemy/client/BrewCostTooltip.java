@@ -34,7 +34,7 @@ final class BrewCostTooltip extends Gui {
         List<String> parts = mc.fontRenderer.listFormattedStringToWidth(label,
                 Math.max(24,panel-33-mc.fontRenderer.getStringWidth(ratio)));
         lines.add(new TipLine(parts.get(0),ratio,stack,ink));
-        for (int i=1;i<parts.size();i++) lines.add(new TipLine(parts.get(i),"",null,missing ? ink : 0xffffff));
+        for (int i=1;i<parts.size();i++) lines.add(new TipLine(parts.get(i),"",null,0xdddddd));
     }
 
     private void drawItem(ItemStack item, int x, int y) {
@@ -93,7 +93,7 @@ final class BrewCostTooltip extends Gui {
                 GlStateManager.disableDepth();
                 // Center the default font's seven visible pixels in the 16-pixel item icon.
                 int textY = y + 5;
-                mc.fontRenderer.drawString(line.text, left + 23, textY, line.color==0xff5555 ? line.color : 0xffffff);
+                mc.fontRenderer.drawString(line.text, left + 23, textY, 0xffffff);
                 mc.fontRenderer.drawString(line.ratio, left + panel - 5 - mc.fontRenderer.getStringWidth(line.ratio), textY, line.color);
             }
             y += line.height();
