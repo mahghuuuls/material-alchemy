@@ -205,7 +205,7 @@ public final class ItemsScreen extends GuiContainer {
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
         }
-        if (details() && mx>=guiLeft+8 && mx<guiLeft+152 && my>=guiTop+64 && my<guiTop+84) {
+        if (details() && mx>=guiLeft+8 && mx<guiLeft+148 && my>=guiTop+64 && my<guiTop+84) {
             int n=(mx-guiLeft-8)/24 + firstCost();
             if (n<costs().tagCount()) {
                 NBTTagCompound c=costs().getCompoundTagAt(n);
