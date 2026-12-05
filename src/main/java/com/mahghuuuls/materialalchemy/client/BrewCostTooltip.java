@@ -30,7 +30,6 @@ final class BrewCostTooltip extends Gui {
         boolean missing = have < need;
         int ink = missing ? 0xff5555 : 0x55ff55;
         String label = stack.getDisplayName();
-        if (missing) label = I18n.format("materialalchemy.short_cost",label,need-have);
         String ratio = have + "/" + need;
         List<String> parts = mc.fontRenderer.listFormattedStringToWidth(label,
                 Math.max(24,panel-33-mc.fontRenderer.getStringWidth(ratio)));

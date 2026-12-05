@@ -224,7 +224,6 @@ public final class ItemsScreen extends GuiContainer {
 
     private void drawBrewTooltip(int mouseX,int mouseY) {
         brewCosts.begin(width);
-        brewCosts.text(tr("stock_required"),0xffffff);
         NBTTagList ingredients=costs();
         boolean paged=ingredients.tagCount()>6 && ingredients.tagCount()*18+44>height;
         int first=paged ? firstCost() : 0;
