@@ -86,7 +86,7 @@
       "devtool client pointer park wait=done",
       "devtool screenshot party-preview 4 hide=chat,toasts",
       "devtool await screenshot party-preview",
-      "devtool client hover 74 82 ticks=12 screenshot=party-cost-tooltip park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client hover 127 82 ticks=12 screenshot=party-cost-tooltip park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       "devtool client click button 20 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       {
         "command": "devtool client screen wait=done",

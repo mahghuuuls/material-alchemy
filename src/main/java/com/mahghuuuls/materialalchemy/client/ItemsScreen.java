@@ -205,15 +205,14 @@ public final class ItemsScreen extends GuiContainer {
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
         }
-        if (details() && mx>=guiLeft+8 && mx<guiLeft+148 && my>=guiTop+64 && my<guiTop+84) {
-            int n=(mx-guiLeft-8)/24 + firstCost();
-            if (n<costs().tagCount()) {
-                NBTTagCompound c=costs().getCompoundTagAt(n);
+        if (details() && my>=guiTop+65 && my<guiTop+81) {
+            int offset=mx-guiLeft-costLeft();
+            if (offset>=0 && offset/COST_SPACING<visibleCosts() && offset%COST_SPACING<16) {
+                NBTTagCompound c=costs().getCompoundTagAt(firstCost()+offset/COST_SPACING);
                 drawHoveringText(Arrays.asList(ingredient(c).getDisplayName(),tr("cost_hint",c.getInteger("have"),c.getInteger("need"))),mx,my);
             }
         }
     }
-
     @Override protected void drawGuiContainerBackgroundLayer(float ticks,int mx,int my) {
         GlStateManager.color(1,1,1,1);
         mc.getTextureManager().bindTexture(PANEL);
@@ -236,6 +235,9 @@ public final class ItemsScreen extends GuiContainer {
             else if(data().getInteger("count")>0) fontRenderer.drawSplitString(tr("no_affordable"),34,33,130,0x555555);
         }
     }
+    private static final int COST_SPACING = 20;
+    private int visibleCosts() { return Math.min(6,costs().tagCount()-firstCost()); }
+    private int costLeft() { return (BODY_WIDTH-16-(visibleCosts()-1)*COST_SPACING)/2; }
     private int firstCost() { return 6*Math.floorMod(costPage,Math.max(1,(costs().tagCount()+5)/6)); }
     private ItemStack ingredient(NBTTagCompound c) { return new ItemStack(Item.getByNameOrId(c.getString("item"))); }
 
@@ -262,7 +264,7 @@ public final class ItemsScreen extends GuiContainer {
             if (missing && shortage.isEmpty()) shortage=tr("missing",item.getDisplayName(),c.getInteger("need")-c.getInteger("have"));
             int pos=i-firstCost();
             if (pos<0 || pos>=6) continue;
-            int x=8+24*pos;
+            int x=costLeft()+COST_SPACING*pos;
             itemRender.renderItemAndEffectIntoGUI(item,x,65);
             itemRender.renderItemOverlayIntoGUI(fontRenderer,item,x,65,String.valueOf(c.getInteger("need")));
         }
