@@ -32,7 +32,8 @@ public final class ItemsContainer extends Container {
     public static final int FORM_FIRST = 10, BACK = 13, PREVIOUS = 14, NEXT = 15;
     private int form, page, selected = -1;
     private int pageCount = 1;
-    private final java.util.Set<String> listed = new java.util.HashSet<>();
+    private final Map<String,DrinkableFormula> listed = new java.util.HashMap<>();
+    private DrinkableFormula selectedBatch;
     private boolean refresh = true;
     private NonNullList<ItemStack> last;
     public NBTTagCompound preview = new NBTTagCompound();
@@ -55,7 +56,7 @@ public final class ItemsContainer extends Container {
         }
         last = snapshot();
         refresh = false;
-        List<DrinkableFormula> catalog = FormulaCatalog.current();
+        List<FormulaOptions> catalog = FormulaCatalog.current();
         NBTTagCompound data = new NBTTagCompound();
         data.setInteger("count",catalog.size());
         data.setLong("ticket",ticket.renew());
@@ -72,9 +73,12 @@ public final class ItemsContainer extends Container {
                 if (!stack.isEmpty()) stock.merge(stack.getItem(),stack.getCount(),Integer::sum);
             }
             java.util.List<DrinkableFormula> choices = new java.util.ArrayList<>();
-            for (DrinkableFormula candidate : catalog) {
-                if (view == View.RECIPES || (form == 0 && candidate.cost.entrySet().stream()
-                        .allMatch(e -> stock.getOrDefault(e.getKey(),0) >= e.getValue()))) choices.add(candidate);
+            for (FormulaOptions group : catalog) {
+                if (view==View.RECIPES) choices.add(group.first());
+                else if (group.first().form==form) {
+                    DrinkableFormula affordable=group.affordable(stock);
+                    if (affordable!=null) choices.add(affordable);
+                }
             }
             pageCount=Math.max(1,(choices.size()+PAGE_SIZE-1)/PAGE_SIZE);
             page=Math.min(page,pageCount-1);
@@ -88,12 +92,15 @@ public final class ItemsContainer extends Container {
                 row.setString("name",choice.name);
                 row.setTag("bottle",choice.bottle().writeToNBT(new NBTTagCompound()));
                 rows.appendTag(row);
-                listed.add(choice.id);
+                listed.put(choice.id,choice);
             }
             data.setTag("rows",rows);
         }
         if (selected >= 0 && (view == View.BREW || view == View.RECIPES)) {
-            DrinkableFormula formula = catalog.get(selected);
+            FormulaOptions group=catalog.get(selected);
+            DrinkableFormula formula = selectedBatch;
+            data.setBoolean("chooseLevel",group.tiers.size()>1);
+            data.setBoolean("chooseDuration",group.tiers.get(formula.potencyId).size()>1);
             BatchQuote quote = new BatchQuote(formula,last,StandStorage.INPUTS);
             data.setString("id",formula.id);
             data.setString("name",formula.name);
@@ -116,14 +123,17 @@ public final class ItemsContainer extends Container {
 
     public void request(EntityPlayerMP player, BrewChannel.Request msg) {
         if (player.isSpectator() || windowId != msg.window || player.openContainer != this || player != owner || !canInteractWith(player)) return;
-        List<DrinkableFormula> catalog = FormulaCatalog.current();
+        List<FormulaOptions> catalog = FormulaCatalog.current();
         detectAndSendChanges();
         if (catalog.isEmpty()) return;
-        if (msg.action == 1 && selected < 0 && listed.contains(msg.id) && ticket.consume(msg.ticket)) {
-            for (int i=0;i<catalog.size();i++) if (catalog.get(i).id.equals(msg.id)) { selected=i; break; }
+        if (msg.action == 1 && selected < 0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
+            for (int i=0;i<catalog.size();i++) if (catalog.get(i).id.equals(msg.id)) { selected=i; selectedBatch=listed.get(msg.id); break; }
+        } else if ((msg.action==2 || msg.action==3) && selected>=0 && catalog.get(selected).id.equals(msg.id)
+                && ticket.consume(msg.ticket)) {
+            selectedBatch=catalog.get(selected).next(selectedBatch,msg.action==2);
         } else if (msg.action == 0 && view == View.BREW && selected >= 0
                 && catalog.get(selected).id.equals(msg.id) && ticket.consume(msg.ticket)) {
-            if (((AlchemyStand)stand).alchemyBrew(catalog.get(selected))) {
+            if (((AlchemyStand)stand).alchemyBrew(selectedBatch)) {
                 stand.getWorld().playSound(null,stand.getPos(),net.minecraft.init.SoundEvents.BLOCK_BREWING_STAND_BREW,
                         net.minecraft.util.SoundCategory.BLOCKS,1.0F,1.0F);
             }

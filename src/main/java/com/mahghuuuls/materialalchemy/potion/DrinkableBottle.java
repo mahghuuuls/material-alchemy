@@ -12,8 +12,8 @@ import net.minecraft.potion.PotionUtils;
 public final class DrinkableBottle {
     private DrinkableBottle() {}
 
-    public static ItemStack make(Potion effect, int level, int ticks) {
-        ItemStack bottle = PotionUtils.addPotionToItemStack(new ItemStack(Items.POTIONITEM), PotionTypes.WATER);
+    public static ItemStack make(Potion effect, int level, int ticks,int form) {
+        ItemStack bottle = PotionUtils.addPotionToItemStack(new ItemStack(form==0 ? Items.POTIONITEM : form==1 ? Items.SPLASH_POTION : Items.LINGERING_POTION), PotionTypes.WATER);
         PotionUtils.appendEffects(bottle, Collections.singletonList(new PotionEffect(effect, ticks, level - 1)));
         List<PotionEffect> decoded = PotionUtils.getEffectsFromStack(bottle);
         if (decoded.size() != 1 || decoded.get(0).getPotion() != effect || decoded.get(0).getAmplifier() != level - 1

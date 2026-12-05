@@ -18,23 +18,32 @@ public final class DrinkableFormula {
     public final String id;
     public final String name;
     public final int yield;
+    public final int form;
+    public final String potencyId, durationId;
     public final Map<Item, Integer> cost;
     private final ItemStack result;
 
     public DrinkableFormula(JsonObject json) {
-        id = json.get("id").getAsString();
-        name = json.get("name").getAsString();
+        this(json,"default",json.getAsJsonObject("potency"),"default",json.getAsJsonObject("duration"));
+    }
+
+    DrinkableFormula(JsonObject json,String potencyId,JsonObject potency,String durationId,JsonObject duration) {
+        this.potencyId=potencyId;
+        this.durationId=durationId;
+        id = text(json,"id");
+        name = text(json,"name");
         if (!id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || id.length() > 120 || name.isEmpty() || name.length() > 80)
             throw new IllegalArgumentException("Invalid formula identity or name");
-        if (!"drinkable".equals(json.get("form").getAsString())) throw new IllegalArgumentException("Expected drinkable form");
-        ResourceLocation effectId = new ResourceLocation(json.get("effect").getAsString());
-        Potion effect = ForgeRegistries.POTIONS.getValue(effectId);
-        if (effect == null) throw new IllegalArgumentException("Unknown effect " + effectId);
-        JsonObject potency = json.getAsJsonObject("potency");
-        JsonObject duration = json.getAsJsonObject("duration");
+        switch (text(json,"form")) {
+            case "drinkable": form=0; break;
+            case "splash": form=1; break;
+            case "lingering": form=2; break;
+            default: throw new IllegalArgumentException("Unknown form "+json.get("form"));
+        }
+        Potion effect=effect(json);
         int level = positive(potency.get("level"));
         if (level > 128) throw new IllegalArgumentException("Unrepresentable potency " + level);
-        result = DrinkableBottle.make(effect, level, positive(duration.get("ticks")));
+        result = DrinkableBottle.make(effect,level,positive(duration.get("ticks")),form);
         yield = positive(json.get("yield"));
         int capacity = StandLayout.OUTPUTS * Math.min(64, result.getMaxStackSize());
         if (yield > capacity) {
@@ -51,13 +60,29 @@ public final class DrinkableFormula {
         cost = Collections.unmodifiableMap(bill);
     }
 
-    private static int positive(JsonElement number) {
+    static String text(JsonObject object,String field) {
+        JsonElement value=object.get(field);
+        if (value==null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString() || value.getAsString().isEmpty())
+            throw new IllegalArgumentException("Expected nonempty string for "+field);
+        return value.getAsString();
+    }
+
+    static Potion effect(JsonObject json) {
+        ResourceLocation id=new ResourceLocation(text(json,"effect"));
+        if (!ForgeRegistries.POTIONS.containsKey(id)) throw new IllegalArgumentException("Unknown effect "+id);
+        return ForgeRegistries.POTIONS.getValue(id);
+    }
+
+    static int positive(JsonElement number) {
+        if (number==null || !number.isJsonPrimitive() || !number.getAsJsonPrimitive().isNumber())
+            throw new IllegalArgumentException("Expected a positive integer, got "+number);
         int value = number.getAsBigDecimal().intValueExact();
         if (value < 1) throw new IllegalArgumentException("Expected positive quantity: " + value);
         return value;
     }
 
-    private static void addCost(Map<Item,Integer> bill, JsonObject part) {
+    static void addCost(Map<Item,Integer> bill, JsonObject part) {
+        if (part==null) throw new IllegalArgumentException("Missing cost object");
         for (Map.Entry<String,JsonElement> entry : part.entrySet()) {
             ResourceLocation key = new ResourceLocation(entry.getKey());
             if (!ForgeRegistries.ITEMS.containsKey(key)) throw new IllegalArgumentException("Unknown ingredient " + key);

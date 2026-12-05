@@ -30,7 +30,7 @@ public final class ItemsScreen extends GuiContainer {
     private static final ResourceLocation RECIPE_BOOK = new ResourceLocation("materialalchemy", "textures/gui/recipe_book.png");
 
     private final ItemsContainer stand;
-    private GuiButton brew, back, previous, next, more;
+    private GuiButton brew, back, previous, next, more, nextLevel, nextDuration;
     private final GuiButton[] forms = new GuiButton[3];
     private final GuiButton[] rows = new GuiButton[ItemsContainer.PAGE_SIZE];
     private static final String[] FORM_NAMES={"drinkable","splash","lingering"};
@@ -59,6 +59,8 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.OUTPUT, new ItemStack(Blocks.HOPPER)));
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
         brew = addButton(new BrewButton(guiLeft+DETAIL_LEFT, guiTop+82));
+        nextLevel=addButton(new GuiButton(22,guiLeft+151,guiTop+16,17,12,">"));
+        nextDuration=addButton(new GuiButton(23,guiLeft+151,guiTop+29,17,12,">"));
         back = addButton(new BackArrow(guiLeft+8, guiTop+3));
         previous = addButton(new GuiButton(ItemsContainer.PREVIOUS,guiLeft+122,guiTop+103,21,16,"<"));
         next = addButton(new GuiButton(ItemsContainer.NEXT,guiLeft+147,guiTop+103,21,16,">"));
@@ -171,6 +173,11 @@ public final class ItemsScreen extends GuiContainer {
         brewCosts.reset();
         if (b==more) { costPage++; return; }
         costPage=0;
+        if (b==nextLevel || b==nextDuration) {
+            BrewChannel.CHANNEL.sendToServer(new BrewChannel.Request(stand.windowId,data().getLong("ticket"),
+                    data().getString("id"),b==nextLevel ? 2 : 3));
+            return;
+        }
         if (b==brew || b.id>=30) {
             String id=b==brew ? data().getString("id") : choices().getCompoundTagAt(b.id-30).getString("id");
             BrewChannel.CHANNEL.sendToServer(new BrewChannel.Request(stand.windowId,data().getLong("ticket"),id,b==brew ? 0 : 1));
@@ -197,6 +204,8 @@ public final class ItemsScreen extends GuiContainer {
         int yield=data().getInteger("yield");
         brew.displayString=tr(yield==1 ? "brew_one" : "brew_many",yield);
         back.visible=details();
+        nextLevel.visible=details() && data().getBoolean("chooseLevel");
+        nextDuration.visible=details() && data().getBoolean("chooseDuration");
         more.visible=details() && costs().tagCount()>6;
         previous.visible=next.visible=list && data().getInteger("pages")>1;
         previous.enabled=data().getInteger("page")>0;
@@ -206,6 +215,7 @@ public final class ItemsScreen extends GuiContainer {
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b.displayString,mx,my);
+            else if (b==nextLevel || b==nextDuration) drawHoveringText(tr(b==nextLevel ? "next_level" : "next_duration"),mx,my);
             else if (b==brew) drawBrewTooltip(mx,my);
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
@@ -293,7 +303,7 @@ public final class ItemsScreen extends GuiContainer {
         int level=effect.getAmplifier()+1;
         String levelKey="enchantment.level."+level;
         String potency=I18n.hasKey(levelKey) ? I18n.format(levelKey) : Integer.toString(level);
-        fontRenderer.drawString(fontRenderer.trimStringToWidth(effectName,132-fontRenderer.getStringWidth(potency))+" "+potency,30,19,0x302720);
+        fontRenderer.drawString(fontRenderer.trimStringToWidth(effectName,(nextLevel.visible ? 118 : 132)-fontRenderer.getStringWidth(potency))+" "+potency,30,19,0x302720);
         int form=bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0;
         String duration=effect.getPotion().isInstant() ? tr("instant") : net.minecraft.potion.Potion.getPotionDurationString(effect,1f);
         fontRenderer.drawString(tr("form_duration",tr(FORM_NAMES[form]),duration),30,30,0x49443d);

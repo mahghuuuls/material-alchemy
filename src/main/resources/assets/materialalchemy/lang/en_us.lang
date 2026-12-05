@@ -26,3 +26,5 @@ materialalchemy.missing=Missing %s %s
 materialalchemy.form_duration=%s · %s
 materialalchemy.tooltip_scroll=Shift + wheel for more
 materialalchemy.cost_page=Ingredients %s/%s (use >)
+materialalchemy.next_level=Next level
+materialalchemy.next_duration=Next duration
