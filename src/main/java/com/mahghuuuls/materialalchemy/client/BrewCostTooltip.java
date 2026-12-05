@@ -99,7 +99,9 @@ final class BrewCostTooltip extends Gui {
             }
             y += line.height();
         }
-        if (footer) mc.fontRenderer.drawString(scrollable ? I18n.format("materialalchemy.tooltip_scroll") : pageHint, left + 5, y + 11, 0xb7a7c3);
+        if (scrollable) mc.fontRenderer.drawString(I18n.format("materialalchemy.tooltip_scroll"),
+                left+5,pageHint.isEmpty() ? y+11 : y,0xb7a7c3);
+        if (!pageHint.isEmpty()) mc.fontRenderer.drawString(pageHint,left+5,y+11,0xb7a7c3);
         GlStateManager.enableDepth();
     }
 }

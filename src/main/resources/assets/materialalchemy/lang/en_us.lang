@@ -27,4 +27,4 @@ materialalchemy.form_duration=%s · %s
 materialalchemy.stock_required=Ingredients | In storage / Required
 materialalchemy.short_cost=%s (short %s)
 materialalchemy.tooltip_scroll=Shift + wheel for more
-materialalchemy.cost_page=Ingredient page %s/%s (use > for more)
+materialalchemy.cost_page=Ingredients %s/%s (use >)
