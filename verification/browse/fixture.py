@@ -54,4 +54,5 @@ def walkthrough(extended=False):
         steps+=click(1)+photo('items-stock')+click(3)+['devtool client click at 98 33 left'+screen,'devtool client type key=backspace times=4','devtool client type Random Negative Effect',wait(4)]+photo('long-label')
         steps+=click(30)+click(30)+photo('long-label-detail')+click(0)
         steps+=['setblock 10 5 12 minecraft:hopper 0 replace {Items:[{Slot:0b,id:"minecraft:blaze_rod",Count:1b}]}',wait(24)]+click(15)+photo('hopper-refresh')+click(30)+photo('hopper-detail')
+        steps+=['blockdata 10 4 12 {Items:[]}',wait(10)]+photo('disabled-brew')+['devtool client hover 175 102 ticks=12 screenshot=missing-bill park=true'+screen]
     return {'browse':dict(commands=setup+steps+['devtool client close wait=done'],result=True)}
