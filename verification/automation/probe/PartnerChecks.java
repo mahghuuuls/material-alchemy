@@ -23,6 +23,19 @@ final class PartnerChecks {
     private static final BlockPos POS=new BlockPos(34,105,34);
     private static final String STATE="knightminer.inspirations.library.recipe.cauldron.ICauldronRecipe$CauldronState";
     static void check(boolean b,String message){if(!b)throw new IllegalStateException(message);}
+    private static WorldServer observedWorld;
+    private static long finishTick;
+    private static String partner;
+    private static NBTTagCompound initialItems;
+    static void afterTicks(WorldServer world){
+        if(world!=observedWorld || world.getTotalWorldTime()<finishTick)return;
+        observedWorld=null;
+        TileEntityBrewingStand stand=(TileEntityBrewingStand)world.getTileEntity(POS);
+        NBTTagCompound after=stand.writeToNBT(new NBTTagCompound());
+        if(initialItems.equals(after) && world.getBlockState(POS.down()).getBlock()==Blocks.FIRE)
+            StockProbe.log("world ticks "+partner+" PASS");
+        else StockProbe.log("world ticks "+partner+" FAILED "+after);
+    }
     static void foreign(WorldServer w,String name){
         check(FormulaCatalog.current().isEmpty(),"expected empty catalog");
         PotionType type=name.equals("charm")?PotionTypes.MUNDANE:PotionTypes.AWKWARD;
@@ -49,7 +62,7 @@ final class PartnerChecks {
         tile.setInventorySlotContents(0,input.copy());tile.setInventorySlotContents(3,ingredient.copy());
         tile.setInventorySlotContents(4,new ItemStack(Items.BLAZE_POWDER));
         NBTTagCompound before=tile.writeToNBT(new NBTTagCompound());
-        for(int tick=0;tick<450;tick++)tile.update();
+        initialItems=before.copy();observedWorld=w;partner=name;finishTick=w.getTotalWorldTime()+450;
         check(before.equals(tile.writeToNBT(new NBTTagCompound())) && w.getBlockState(POS.down()).getBlock()==Blocks.FIRE,"foreign recipe mutated stand");
         StockProbe.log("foreign "+name+" input="+type.getRegistryName()+" reagent="+reagent.getRegistryName()+" registry output="+target.getRegistryName());
     }
@@ -73,8 +86,8 @@ final class PartnerChecks {
         check(loot.size()==1 && PotionUtils.getPotionFromItem(loot.get(0))==PotionTypes.FIRE_RESISTANCE,"loot result");
     }
     static void carry(WorldServer w) throws Exception {
-        EntityPlayerMP player=FakePlayerFactory.getMinecraft(w);
-        player.setPosition(POS.getX(),POS.getY(),POS.getZ()+1);
+        EntityPlayerMP player=w.getMinecraftServer().getPlayerList().getPlayers().get(0);
+        player.setPositionAndUpdate(POS.getX(),POS.getY(),POS.getZ()+1);
         player.setHeldItem(EnumHand.MAIN_HAND,ItemStack.EMPTY);player.setHeldItem(EnumHand.OFF_HAND,ItemStack.EMPTY);
         player.getEntityData().setBoolean("carryOnKeyPressed",true);
         w.setBlockState(POS,Blocks.BREWING_STAND.getDefaultState());

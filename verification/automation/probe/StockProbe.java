@@ -61,6 +61,10 @@ public final class StockProbe extends CommandBase {
         s.setStackDisplayName("Sample "+slot);
         s.getTagCompound().setIntArray("SampleData",new int[]{slot,2,5});return s;
     }
+    @SubscribeEvent public static void settled(net.minecraftforge.fml.common.gameevent.TickEvent.WorldTickEvent event) {
+        if(event.phase==net.minecraftforge.fml.common.gameevent.TickEvent.Phase.END && event.world instanceof WorldServer)
+            PartnerChecks.afterTicks((WorldServer)event.world);
+    }
     @SubscribeEvent public static void logout(PlayerLoggedOutEvent e) throws IOException{
         if(armed && !e.player.world.isRemote){compare((WorldServer)e.player.world);log("disconnect PASS");}
     }
@@ -167,7 +171,7 @@ public final class StockProbe extends CommandBase {
         }
         tile.setLockCode(new net.minecraft.world.LockCode("stock key"));
         EntityPlayerMP player=net.minecraftforge.common.util.FakePlayerFactory.getMinecraft(w);player.setPosition(second.getX(),second.getY(),second.getZ());
-        com.mahghuuuls.materialalchemy.container.ItemsContainer gui=new com.mahghuuuls.materialalchemy.container.ItemsContainer(player.inventory,tile);
+        net.minecraft.inventory.Container gui=new com.mahghuuuls.materialalchemy.container.ItemsContainer(player.inventory,tile);
         check(!gui.canInteractWith(player),"locked access");ItemStack key=new ItemStack(Items.STICK);key.setStackDisplayName("stock key");
         player.setHeldItem(net.minecraft.util.EnumHand.MAIN_HAND,key);check(gui.canInteractWith(player),"key denied");
         player.setPosition(0,0,0);check(!gui.canInteractWith(player),"distance bypass");
