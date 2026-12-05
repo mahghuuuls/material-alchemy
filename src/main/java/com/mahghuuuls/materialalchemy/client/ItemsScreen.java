@@ -151,7 +151,7 @@ public final class ItemsScreen extends GuiContainer {
                 NBTTagCompound row=choices().getCompoundTagAt(id-30);
                 if (recipesList() && !directoryOpen() && !row.getString("name").equals(effectTitle())) {
                     fontRenderer.drawString(fit(row.getString("name"),width-32),x+22,y+1,0x383838);
-                    fontRenderer.drawString(tr(FORM_NAMES[row.getInteger("form")]),x+22,y+10,0x55504a);
+                    fontRenderer.drawString(tr(FORM_NAMES[row.getInteger("form")]),x+22,y+9,0x55504a);
                 } else fontRenderer.drawString(fit(name,width-32),x+22,y+5,0x383838);
                 fontRenderer.drawString(">",x+width-8,y+5,0x635e53);
             }
@@ -303,7 +303,10 @@ public final class ItemsScreen extends GuiContainer {
             PotionEffect effect=BottleDescription.markedEffect(bottle);
             if (effect!=null) {
                 String hint=BottleDescription.hint(bottle,effect);
-                if (!hint.isEmpty()) drawHoveringText(hint,mx,my);
+                String name=I18n.format(effect.getEffectName())+" "+BottleDescription.potency(effect);
+                int available=nextLevel.visible ? 117 : 138;
+                if (my<guiTop+29 && fontRenderer.getStringWidth(name)>available) drawHoveringText(name,mx,my);
+                else if (!hint.isEmpty()) drawHoveringText(hint,mx,my);
             }
         }
         if (details() && my>=guiTop+COST_TOP && my<guiTop+COST_TOP+18) {
@@ -397,7 +400,15 @@ public final class ItemsScreen extends GuiContainer {
         }
         itemRender.renderItemAndEffectIntoGUI(bottle,8,21);
         String potency=BottleDescription.potency(effect);
-        fontRenderer.drawString(fontRenderer.trimStringToWidth(effectName,(nextLevel.visible ? 118 : 132)-fontRenderer.getStringWidth(potency))+" "+potency,30,19,0x302720);
+        String heading=effectName+" "+potency;
+        int available=nextLevel.visible ? 117 : 138;
+        float scale=Math.max(0.85F, Math.min(1.0F, available/(float)Math.max(1,fontRenderer.getStringWidth(heading))));
+        String label=fit(effectName,(int)(available/scale)-fontRenderer.getStringWidth(" "+potency))+" "+potency;
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(30,19,0);
+        GlStateManager.scale(scale,scale,1.0F);
+        fontRenderer.drawString(label,0,0,0x302720);
+        GlStateManager.popMatrix();
         int form=bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0;
         String duration=BottleDescription.duration(bottle,effect);
         if (form==0 || effect.getPotion().isInstant()) {
@@ -405,10 +416,10 @@ public final class ItemsScreen extends GuiContainer {
         } else {
             fontRenderer.drawString(tr(FORM_NAMES[form]),30,28,0x49443d);
             int left=nextDuration.visible ? 8 : 30;
-            float scale=Math.min(1.0F,(168-left)/(float)Math.max(1,fontRenderer.getStringWidth(duration)));
+            float durationScale=Math.min(1.0F,(168-left)/(float)Math.max(1,fontRenderer.getStringWidth(duration)));
             GlStateManager.pushMatrix();
             GlStateManager.translate(left,39,0);
-            GlStateManager.scale(scale,scale,1);
+            GlStateManager.scale(durationScale,durationScale,1);
             fontRenderer.drawString(duration,0,0,0x49443d);
             GlStateManager.popMatrix();
         }
