@@ -31,7 +31,7 @@ public final class ItemsScreen extends GuiContainer {
     private static final ResourceLocation RECIPE_BOOK = new ResourceLocation("materialalchemy", "textures/gui/recipe_book.png");
 
     private final ItemsContainer stand;
-    private GuiButton brew, back, previous, next, more, nextLevel, nextDuration;
+    private GuiButton brew, back, previous, next, more, nextLevel;
     private final GuiButton[] forms = new GuiButton[3];
     private final GuiButton[] rows = new GuiButton[ItemsContainer.PAGE_SIZE];
     private static final String[] FORM_NAMES={"drinkable","splash","lingering"};
@@ -114,7 +114,6 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
         brew = addButton(new BrewButton(guiLeft+DETAIL_LEFT, guiTop+82));
         nextLevel=addButton(new PageArrow(22,guiLeft+152,guiTop+15,1));
-        nextDuration=addButton(new PageArrow(23,guiLeft+152,guiTop+30,1));
         back = addButton(new PageArrow(ItemsContainer.BACK,guiLeft+8,guiTop+3,-1));
         previous = addButton(new PageArrow(ItemsContainer.PREVIOUS,guiLeft+32,guiTop+105,-1));
         next = addButton(new PageArrow(ItemsContainer.NEXT,guiLeft+152,guiTop+105,1));
@@ -245,9 +244,9 @@ public final class ItemsScreen extends GuiContainer {
         brewCosts.reset();
         if (b==more) { costPage++; return; }
         costPage=0;
-        if (b==nextLevel || b==nextDuration) {
+        if (b==nextLevel) {
             BrewChannel.CHANNEL.sendToServer(new BrewChannel.Request(stand.windowId,data().getLong("ticket"),
-                    data().getString("id"),b==nextLevel ? 2 : 3));
+                    data().getString("id"),2));
             return;
         }
         if (b.id>=30 && directoryOpen()) {
@@ -306,7 +305,6 @@ public final class ItemsScreen extends GuiContainer {
         brew.displayString=tr(yield==1 ? "brew_one" : "brew_many",yield);
         back.visible=details() || (recipesList() && !directoryOpen());
         nextLevel.visible=details() && data().getBoolean("chooseLevel");
-        nextDuration.visible=details() && data().getBoolean("chooseDuration");
         more.visible=details() && costs().tagCount()>6;
         previous.visible=next.visible=list && pages()>1;
         previous.enabled=page()>0;
@@ -326,8 +324,8 @@ public final class ItemsScreen extends GuiContainer {
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b==back ? tr("back") : b.displayString,mx,my);
-            else if (b==nextLevel || b==nextDuration) {
-                drawHoveringText(tr(b==nextLevel ? "next_level" : "next_duration"),mx,my);
+            else if (b==nextLevel) {
+                drawHoveringText(tr("next_level"),mx,my);
                 return;
             }
             else if (b==previous || b==next || b==more) drawHoveringText(tr(b==previous ? "previous_page" : b==next ? "next_page" : "more_costs"),mx,my);
@@ -460,13 +458,11 @@ public final class ItemsScreen extends GuiContainer {
         String duration=BottleDescription.duration(bottle,effect);
         if (form==0 || effect.getPotion().isInstant()) {
             String line=tr("form_duration",tr(FORM_NAMES[form]),duration);
-            nextDuration.x=guiLeft+Math.min(152,34+fontRenderer.getStringWidth(line));
             fontRenderer.drawString(line,30,32,0x49443d);
         } else {
-            nextDuration.x=guiLeft+152;
             fontRenderer.drawString(tr(FORM_NAMES[form]),30,29,0x49443d);
-            int left=nextDuration.visible ? 8 : 30;
-            float durationScale=Math.min(1.0F,((nextDuration.visible ? 149 : 168)-left)/(float)Math.max(1,fontRenderer.getStringWidth(duration)));
+            int left=8;
+            float durationScale=Math.min(1.0F,(168-left)/(float)Math.max(1,fontRenderer.getStringWidth(duration)));
             GlStateManager.pushMatrix();
             GlStateManager.translate(left,39,0);
             GlStateManager.scale(durationScale,durationScale,1);

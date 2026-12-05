@@ -23,7 +23,7 @@ def catalog(folder,extended=False):
                    potency=list(levels),formCost={} if n==0 else {'minecraft:'+('gunpowder' if n==1 else 'dragon_breath'):1})
             f['yield']=3
             if key=='instant_health' and form=='splash':f['name']='Splash Healing'
-            if key not in ['instant_health','instant_damage','saturation','curse']:f['duration']=list(times)
+            if key not in ['instant_health','instant_damage','saturation','curse']:f['duration']='medium' if key=='speed' else 'short'
             write(folder/'formulas'/('%03d-%s.json'%(i,form)),f)
             if key=='fire_resistance' and n==0:
                 write(folder/'formulas/999-alternative.json',dict(f,id='expedition:blaze_distillate',name='Blaze Distillate',baseCost={'minecraft:blaze_rod':1}))
@@ -43,15 +43,15 @@ def walkthrough(extended=False):
     if extended:
         steps=click(3)+search('flight')+photo('extension-search')+click(30)+click(30)+photo('extension-recipe')+click(0)+click(30)+click(20)+click(2)+photo('extension-output')
     else:
-        steps=click(0)+photo('brew-list')+click(11)+photo('brew-splash')+click(10)+click(30)+click(22)*4+photo('brew-short')+['devtool client hover 175 102 ticks=12 screenshot=short-bill park=true'+screen]+click(23)*2+photo('brew-long')+['devtool client hover 175 102 ticks=12 screenshot=long-bill park=true'+screen]
+        steps=click(0)+photo('brew-list')+click(11)+photo('brew-splash')+click(10)+click(30)+click(22)*4+photo('brew-level-v')+['devtool client hover 175 102 ticks=12 screenshot=level-v-bill park=true'+screen]
         steps+=click(3)+photo('recipes-list')+search('fire')+photo('recipes-search')+click(30)+photo('recipes-forms')+click(30)+photo('recipes-missing')
-        steps+=click(13)+click(31)+click(22)*4+photo('recipes-short')+click(23)*2+photo('recipes-long')
-        steps+=click(0)+click(30)+click(22)*4+click(23)*2+click(20)+click(2)+photo('collected-batch')
+        steps+=click(13)+click(31)+click(22)*4+photo('recipes-level-v')
+        steps+=click(0)+click(30)+click(22)*4+click(20)+click(2)+photo('collected-batch')
     if extended:
         steps+=['testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:54b,Count:1b,tag:{materialalchemy:{effect:"potioncore:flight"}}},{Slot:55b,Count:1b},{Slot:56b,Count:1b}]}',
                 'devtool client hover 74 35 ticks=10 screenshot=extension-tooltip park=true'+screen]
     else:
-        steps+=['testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:54b,Count:1b,tag:{CustomPotionEffects:[{Id:12b,Amplifier:4b,Duration:10800}]}},{Slot:55b,Count:1b},{Slot:56b,Count:1b},{Slot:5b,Count:1b},{Slot:6b,Count:3b}]}']
+        steps+=['testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:54b,Count:1b,tag:{CustomPotionEffects:[{Id:12b,Amplifier:4b,Duration:3600}]}},{Slot:55b,Count:1b},{Slot:56b,Count:1b},{Slot:5b,Count:1b},{Slot:6b,Count:6b}]}']
         steps+=click(1)+photo('items-stock')+click(3)+['devtool client click at 170 17 left'+screen,'devtool client type key=backspace times=4','devtool client type Random Negative Effect',wait(4)]+photo('long-label')
         steps+=click(30)+click(30)+photo('long-label-detail')+click(0)
         steps+=['setblock 10 5 12 minecraft:hopper 0 replace {Items:[{Slot:0b,id:"minecraft:blaze_rod",Count:1b}]}',wait(24)]+click(15)+photo('hopper-refresh')+click(30)+photo('hopper-detail')

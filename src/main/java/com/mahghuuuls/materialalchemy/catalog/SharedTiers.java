@@ -57,6 +57,8 @@ final class SharedTiers {
             }
             throw new IllegalArgumentException("missing "+kind);
         }
+        if (kind.equals("duration") && input.isJsonArray() && input.getAsJsonArray().size() != 1)
+            throw new IllegalArgumentException("choose one duration for this formula; all potency levels share it");
         Map<String,JsonObject> result=new LinkedHashMap<>();
         Iterable<JsonElement> entries=input.isJsonArray() ? input.getAsJsonArray() : Collections.singletonList(input);
         for (JsonElement entry : entries) {
@@ -78,8 +80,6 @@ final class SharedTiers {
             result.put(key,tier);
         }
         if (result.isEmpty()) throw new IllegalArgumentException("empty "+kind+" tiers");
-        if (kind.equals("duration") && DrinkableFormula.effect(formula).isInstant() && result.size()>1)
-            throw new IllegalArgumentException("instant effect cannot have multiple duration choices");
         return result;
     }
 }
