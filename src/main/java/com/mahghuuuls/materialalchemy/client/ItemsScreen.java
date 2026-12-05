@@ -58,7 +58,7 @@ public final class ItemsScreen extends GuiContainer {
         if (!recipesList()) return row.getString("name");
         String form=tr(FORM_NAMES[row.getInteger("form")]);
         String name=row.getString("name");
-        return name.equals(effectTitle()) ? form : form+" � "+name;
+        return name.equals(effectTitle()) ? form : form+" / "+name;
     }
     private String effectTitle() {
         net.minecraft.potion.Potion effect=net.minecraft.potion.Potion.getPotionFromResourceLocation(data().getString("effect"));
