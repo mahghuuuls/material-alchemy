@@ -10,6 +10,8 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import java.util.Locale;
 import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 import java.io.IOException;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -200,7 +202,7 @@ public final class ItemsScreen extends GuiContainer {
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b.displayString,mx,my);
-            else if (b==brew) drawHoveringText(tr("brew_action",data().getInteger("yield"),new ItemStack(data().getCompoundTag("bottle")).getDisplayName()),mx,my);
+            else if (b==brew) drawHoveringText(brewTooltip(),mx,my);
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
         }
@@ -212,6 +214,31 @@ public final class ItemsScreen extends GuiContainer {
             }
         }
     }
+    private static int deficit(NBTTagCompound cost) {
+        return Math.max(0,cost.getInteger("need")-cost.getInteger("have"));
+    }
+
+    private List<String> brewTooltip() {
+        List<String> lines=new ArrayList<>();
+        int yield=data().getInteger("yield");
+        if (brew.enabled) {
+            ItemStack bottle=new ItemStack(data().getCompoundTag("bottle"));
+            lines.add(tr("brew_action",yield,bottle.getDisplayName()));
+            return lines;
+        }
+        NBTTagList ingredients=costs();
+        for (int i=0;i<ingredients.tagCount();i++) {
+            NBTTagCompound cost=ingredients.getCompoundTagAt(i);
+            int missing=deficit(cost);
+            if (missing==0) continue;
+            if (lines.isEmpty()) lines.add(tr("missing_ingredients"));
+            lines.add(tr("deficit",missing,ingredient(cost).getDisplayName()));
+        }
+        int room=data().getInteger("room");
+        if (room<yield) lines.add(tr("output_room",room,yield));
+        return lines;
+    }
+
     @Override protected void drawGuiContainerBackgroundLayer(float ticks,int mx,int my) {
         GlStateManager.color(1,1,1,1);
         mc.getTextureManager().bindTexture(PANEL);
@@ -222,7 +249,14 @@ public final class ItemsScreen extends GuiContainer {
         }
         if (details()) {
             for (int i=0;i<visibleCosts();i++) {
-                drawTexturedModalRect(guiLeft+DETAIL_LEFT+i*COST_SPACING,guiTop+COST_TOP,7,17,18,18);
+                int left=guiLeft+DETAIL_LEFT+i*COST_SPACING;
+                int top=guiTop+COST_TOP;
+                if (deficit(costs().getCompoundTagAt(firstCost()+i))>0) {
+                    // One pixel outside the bevel keeps both the item and its count unobscured.
+                    drawRect(left-1,top-1,left+19,top+19,0xff9b3529);
+                    GlStateManager.color(1,1,1,1);
+                }
+                drawTexturedModalRect(left,top,7,17,18,18);
             }
         }
         drawTexturedModalRect(guiLeft,guiTop+125,0,126,BODY_WIDTH,96);
@@ -272,7 +306,7 @@ public final class ItemsScreen extends GuiContainer {
             NBTTagCompound c=costs().getCompoundTagAt(i);
             ItemStack item=ingredient(c);
             boolean missing=c.getInteger("have")<c.getInteger("need");
-            if (missing && shortage.isEmpty()) shortage=tr("missing",c.getInteger("need")-c.getInteger("have"),item.getDisplayName());
+            if (stand.view()==View.RECIPES && missing && shortage.isEmpty()) shortage=tr("missing",c.getInteger("need")-c.getInteger("have"),item.getDisplayName());
             int pos=i-firstCost();
             if (pos<0 || pos>=6) continue;
             int x=DETAIL_LEFT+1+COST_SPACING*pos;
@@ -286,7 +320,7 @@ public final class ItemsScreen extends GuiContainer {
         }
         int room=data().getInteger("room"), yield=data().getInteger("yield");
         if (shortage.isEmpty() && room<yield) shortage=tr("output_room",room,yield);
-        if (!shortage.isEmpty()) {
+        if (stand.view()==View.RECIPES && !shortage.isEmpty()) {
             GlStateManager.disableLighting();
             fontRenderer.drawString(fontRenderer.trimStringToWidth(shortage,160),DETAIL_LEFT,106,DETAIL_TEXT_COLOR);
             GlStateManager.enableLighting();
