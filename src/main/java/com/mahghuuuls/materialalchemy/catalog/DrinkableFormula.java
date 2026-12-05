@@ -36,7 +36,11 @@ public final class DrinkableFormula {
         if (level > 128) throw new IllegalArgumentException("Unrepresentable potency " + level);
         result = DrinkableBottle.make(effect, level, positive(duration.get("ticks")));
         yield = positive(json.get("yield"));
-        if ((long)yield > (long) StandLayout.OUTPUTS * Math.min(64, result.getMaxStackSize())) throw new IllegalArgumentException("Yield exceeds " + StandLayout.OUTPUTS + " empty output slots");
+        int capacity = StandLayout.OUTPUTS * Math.min(64, result.getMaxStackSize());
+        if (yield > capacity) {
+            throw new IllegalArgumentException(id + " yields " + yield + " bottles; " + StandLayout.OUTPUTS
+                    + " empty output slots hold " + capacity);
+        }
         Map<Item,Integer> bill = new LinkedHashMap<>();
         addCost(bill, json.getAsJsonObject("baseCost"));
         addCost(bill, json.getAsJsonObject("formCost"));

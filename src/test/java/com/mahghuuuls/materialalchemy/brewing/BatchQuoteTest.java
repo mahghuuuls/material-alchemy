@@ -27,7 +27,9 @@ class BatchQuoteTest {
         json.addProperty("yield",54);
         assertEquals(54,new DrinkableFormula(json).yield);
         json.addProperty("yield",55);
-        assertThrows(IllegalArgumentException.class,() -> new DrinkableFormula(json));
+        IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,() -> new DrinkableFormula(json));
+        assertTrue(failure.getMessage().contains("party:fire_resistance yields 55 bottles"));
+        assertTrue(failure.getMessage().contains("54 empty output slots hold 54"));
     }
 
     private NonNullList<ItemStack> stocked() {
