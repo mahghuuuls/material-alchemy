@@ -27,12 +27,30 @@ final class PartnerChecks {
     private static long finishTick;
     private static String partner;
     private static NBTTagCompound initialItems;
+    private static net.minecraft.inventory.IInventory feeder;
+    private static ItemStack expectedInput, expectedReagent;
     static void afterTicks(WorldServer world){
-        if(world!=observedWorld || world.getTotalWorldTime()<finishTick)return;
-        observedWorld=null;
+        if(world!=observedWorld)return;
         TileEntityBrewingStand stand=(TileEntityBrewingStand)world.getTileEntity(POS);
+        if(feeder!=null){
+            if(!feeder.isEmpty())return;
+            feeder=null;
+            for(int slot=0;slot<stand.getSizeInventory();slot++){
+                ItemStack wanted=slot<3?expectedInput:slot==3?expectedReagent:ItemStack.EMPTY;
+                if(!ItemStack.areItemStacksEqual(wanted,stand.getStackInSlot(slot))){
+                    observedWorld=null;StockProbe.log("foreign hopper mismatch at "+slot);return;
+                }
+            }
+            initialItems=stand.writeToNBT(new NBTTagCompound());
+            StockProbe.log("foreign hopper delivered three awkward potions and "+expectedReagent.getItem().getRegistryName());
+            finishTick=world.getTotalWorldTime()+450;
+        }
+        if(world.getTotalWorldTime()<finishTick)return;
+        observedWorld=null;
         NBTTagCompound after=stand.writeToNBT(new NBTTagCompound());
-        if(initialItems.equals(after) && world.getBlockState(POS.down()).getBlock()==Blocks.FIRE)
+        if(partner.equals("extra"))StockProbe.log("fire-only fuel charges="+stand.getField(1));
+        if(initialItems.equals(after) && world.getBlockState(POS.down()).getBlock()==Blocks.FIRE
+                && (!partner.equals("extra") || stand.getField(1)>0))
             StockProbe.log("world ticks "+partner+" PASS");
         else StockProbe.log("world ticks "+partner+" FAILED "+after);
     }
@@ -59,11 +77,20 @@ final class PartnerChecks {
         w.setBlockState(POS.down(),Blocks.FIRE.getDefaultState());
         w.setBlockState(POS,Blocks.BREWING_STAND.getDefaultState());
         TileEntityBrewingStand tile=(TileEntityBrewingStand)w.getTileEntity(POS);
-        tile.setInventorySlotContents(0,input.copy());tile.setInventorySlotContents(3,ingredient.copy());
-        tile.setInventorySlotContents(4,new ItemStack(Items.BLAZE_POWDER));
-        NBTTagCompound before=tile.writeToNBT(new NBTTagCompound());
-        initialItems=before.copy();observedWorld=w;partner=name;finishTick=w.getTotalWorldTime()+450;
-        check(before.equals(tile.writeToNBT(new NBTTagCompound())) && w.getBlockState(POS.down()).getBlock()==Blocks.FIRE,"foreign recipe mutated stand");
+        observedWorld=w;partner=name;finishTick=w.getTotalWorldTime()+450;
+        if(name.equals("extra")){
+            check(tile.isEmpty(),"stand already occupied");
+            w.setBlockState(POS.up(),Blocks.HOPPER.getDefaultState());
+            feeder=(net.minecraft.inventory.IInventory)w.getTileEntity(POS.up());
+            expectedInput=input.copy();expectedReagent=ingredient.copy();
+            for(int i=0;i<3;i++)feeder.setInventorySlotContents(i,input.copy());
+            feeder.setInventorySlotContents(3,ingredient.copy());
+            feeder.markDirty();
+        }else{
+            tile.setInventorySlotContents(0,input.copy());tile.setInventorySlotContents(3,ingredient.copy());
+            tile.setInventorySlotContents(4,new ItemStack(Items.BLAZE_POWDER));
+            initialItems=tile.writeToNBT(new NBTTagCompound());
+        }
         StockProbe.log("foreign "+name+" input="+type.getRegistryName()+" reagent="+reagent.getRegistryName()+" registry output="+target.getRegistryName());
     }
     static void cauldron(WorldServer w) throws Exception {

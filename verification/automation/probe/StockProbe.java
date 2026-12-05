@@ -121,11 +121,22 @@ public final class StockProbe extends CommandBase {
         }
         if(phase.equals("restart")){check(!armed && retained==null,"same JVM");compare(w);return;}
         if(phase.equals("break")){
+            NBTTagCompound hoppers = snapshot(w);
             Map<NBTTagCompound,Integer> expected=new HashMap<>(),actual=new HashMap<>();
             IInventory s=inv(w,POS);for(int i=0;i<108;i++)count(expected,s.getStackInSlot(i));
             w.destroyBlock(POS,false);
             for(EntityItem item:w.getEntitiesWithinAABB(EntityItem.class,new AxisAlignedBB(POS).grow(2)))count(actual,item.getItem());
-            check(expected.equals(actual),"break contents");return;
+            check(expected.equals(actual),"break contents");
+            for (BlockPos pos : Arrays.asList(FEED, DRAIN)) {
+                IInventory hopper = inv(w, pos);
+                NBTTagList previous = hoppers.getTagList(pos.toString(), 10);
+                for (int i = 0; i < hopper.getSizeInventory(); i++) {
+                    ItemStack stack = hopper.getStackInSlot(i);
+                    NBTTagCompound now = stack.isEmpty() ? new NBTTagCompound() : stack.writeToNBT(new NBTTagCompound());
+                    check(previous.getCompoundTagAt(i).equals(now), "break changed hopper at " + pos + " slot " + i);
+                }
+            }
+            return;
         }
         if(phase.equals("ten")){
             DrinkableFormula f=formula(10);int max=Math.min(new TileEntityBrewingStand().getInventoryStackLimit(),f.bottle().getMaxStackSize());
@@ -134,9 +145,18 @@ public final class StockProbe extends CommandBase {
             ItemStack partial=f.bottle();partial.setCount(Math.max(1,max-3));s.setInventorySlotContents(54,partial);
             ItemStack other=f.bottle();other.setStackDisplayName("Different");s.setInventorySlotContents(55,other);
             check(((AlchemyStand)s).alchemyBrew(f),"ten refused");
+            int merged = Math.min(max, partial.getCount() + 10);
+            check(s.getStackInSlot(54).getCount() == merged, "matching stack did not fill");
+            int spill = partial.getCount() + 10 - merged;
+            for (int slot = 56; slot < 108; slot++) {
+                int expected = Math.min(max, spill);
+                check(s.getStackInSlot(slot).getCount() == expected, "wrong spill count in slot " + slot);
+                spill -= expected;
+            }
+            check(spill == 0, "incomplete spill");
             int total=0,used=0; for(int i=54;i<108;i++){ItemStack b=s.getStackInSlot(i);if(i==55 || b.isEmpty())continue;check(ItemStack.areItemStackTagsEqual(b,f.bottle()) && b.getCount()<=max,"bad stack");total+=b.getCount();used++;}
             check(total==partial.getCount()+10 && used==(total+max-1)/max && ItemStack.areItemStacksEqual(other,s.getStackInSlot(55)),"ten placement");for(int form=0;form<3;form++){ItemStack bottle=com.mahghuuuls.materialalchemy.potion.DrinkableBottle.make(MobEffects.FIRE_RESISTANCE,1,3600,form);log("form="+form+" itemLimit="+bottle.getMaxStackSize()+" inventoryLimit="+s.getInventoryStackLimit());}
-            log("limit="+max+" matching bottles="+total+" matching slots="+used);return;
+            log("limit="+max+" matching bottles="+total+" matching slots="+used+" first="+s.getStackInSlot(54).getCount()+" spillFirst="+s.getStackInSlot(56).getCount());return;
         }
         switch (phase) {
             case "routes": routes(w);return;
