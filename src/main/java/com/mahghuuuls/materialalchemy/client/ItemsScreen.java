@@ -10,8 +10,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import java.util.Locale;
 import java.util.Arrays;
-import java.util.ArrayList;
-import java.util.List;
 import java.io.IOException;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -43,6 +41,7 @@ public final class ItemsScreen extends GuiContainer {
     private NBTTagList costs() { return data().getTagList("costs",10); }
     private NBTTagList choices() { return data().getTagList("rows",10); }
     private int costPage;
+    private final BrewCostTooltip brewCosts = new BrewCostTooltip();
     private net.minecraft.nbt.NBTTagCompound data() { return stand.preview; }
     private static final int BODY_WIDTH = 176;
 
@@ -169,6 +168,7 @@ public final class ItemsScreen extends GuiContainer {
         if (stand.enchantItem(mc.player,action)) mc.playerController.sendEnchantPacket(stand.windowId,action);
     }
     @Override protected void actionPerformed(GuiButton b) {
+        brewCosts.reset();
         if (b==more) { costPage++; return; }
         costPage=0;
         if (b==brew || b.id>=30) {
@@ -180,6 +180,10 @@ public final class ItemsScreen extends GuiContainer {
     @Override public void handleMouseInput() throws IOException {
         super.handleMouseInput();
         int delta=Mouse.getEventDWheel();
+        if (delta!=0 && brew.visible && brew.isMouseOver() && isShiftKeyDown()) {
+            brewCosts.scroll(delta>0 ? -1 : 1);
+            return;
+        }
         if (delta!=0 && current() && !details() && data().getInteger("pages")>1)
             navigate(delta>0 ? ItemsContainer.PREVIOUS : ItemsContainer.NEXT);
     }
@@ -202,7 +206,7 @@ public final class ItemsScreen extends GuiContainer {
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b.displayString,mx,my);
-            else if (b==brew) drawHoveringText(brewTooltip(),mx,my);
+            else if (b==brew) drawBrewTooltip(mx,my);
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
         }
@@ -218,36 +222,21 @@ public final class ItemsScreen extends GuiContainer {
         return Math.max(0,cost.getInteger("need")-cost.getInteger("have"));
     }
 
-    private List<String> brewTooltip() {
-        List<String> lines=new ArrayList<>();
-        int yield=data().getInteger("yield");
-        if (brew.enabled) {
-            ItemStack bottle=new ItemStack(data().getCompoundTag("bottle"));
-            lines.add(tr("brew_action",yield,bottle.getDisplayName()));
-            return lines;
-        }
-        List<String> onPage=new ArrayList<>();
+    private void drawBrewTooltip(int mouseX,int mouseY) {
+        brewCosts.begin(width);
+        brewCosts.text(tr("stock_required"),0xffffff);
         NBTTagList ingredients=costs();
-        for (int i=0;i<ingredients.tagCount();i++) {
+        boolean paged=ingredients.tagCount()>6 && ingredients.tagCount()*18+44>height;
+        int first=paged ? firstCost() : 0;
+        int end=paged ? first+visibleCosts() : ingredients.tagCount();
+        for (int i=first;i<end;i++) {
             NBTTagCompound cost=ingredients.getCompoundTagAt(i);
-            int missing=deficit(cost);
-            if (missing==0) continue;
-            if (lines.isEmpty()) lines.add(tr("missing_ingredients"));
-            String entry=tr("deficit",missing,ingredient(cost).getDisplayName());
-            lines.add(entry);
-            if (i>=firstCost() && i<firstCost()+visibleCosts()) onPage.add(entry);
+            brewCosts.cost(ingredient(cost),cost.getInteger("have"),cost.getInteger("need"));
         }
-        int room=data().getInteger("room");
-        // Leave room for wrapped item names on small displays.
-        if (lines.size()>Math.max(7,height/24)) {
-            lines.clear();
-            lines.add(tr("missing_ingredients"));
-            if (onPage.isEmpty()) lines.add(tr("page_stocked"));
-            else lines.addAll(onPage);
-            lines.add(tr("deficit_page",firstCost()/6+1,(ingredients.tagCount()+5)/6));
-        }
-        if (room<yield) lines.add(tr("output_room",room,yield));
-        return lines;
+        int room=data().getInteger("room"), yield=data().getInteger("yield");
+        if (room<yield) brewCosts.text(tr("output_room",room,yield),0xff5555);
+        String hint=paged ? tr("cost_page",first/6+1,(ingredients.tagCount()+5)/6) : "";
+        brewCosts.draw(mouseX,mouseY,width,height,hint);
     }
 
     @Override protected void drawGuiContainerBackgroundLayer(float ticks,int mx,int my) {
