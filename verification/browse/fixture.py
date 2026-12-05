@@ -33,7 +33,7 @@ def walkthrough(extended=False):
     def wait(n):return {'command':'devtool client screen wait=done','delayTicks':n}
     def click(i):return ['devtool client click button '+str(i)+screen,wait(6)]
     def photo(name):return ['devtool client pointer park wait=done','devtool screenshot '+name+' 4 hide=chat,toasts','devtool await screenshot '+name]
-    def search(text):return ['devtool client click at 98 33 left'+screen,'devtool client type '+text,wait(4)]
+    def search(text):return ['devtool client click at 170 17 left'+screen,'devtool client type '+text,wait(4)]
     stock=[('magma_cream',4),('glass_bottle',24),('sugar',2),('fish',2),('gold_nugget',2),('nether_star',2),('redstone',6),('gunpowder',4),('glowstone_dust',4)]
     if extended:stock=[('feather',1),('glass_bottle',3)]
     raw=','.join('{Slot:%db,id:"minecraft:%s",Count:%db,Damage:0s}'%(i,k,n) for i,(k,n) in enumerate(stock))
@@ -52,7 +52,7 @@ def walkthrough(extended=False):
                 'devtool client hover 74 35 ticks=10 screenshot=extension-tooltip park=true'+screen]
     else:
         steps+=['testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:54b,Count:1b,tag:{CustomPotionEffects:[{Id:12b,Amplifier:4b,Duration:10800}]}},{Slot:55b,Count:1b},{Slot:56b,Count:1b},{Slot:5b,Count:1b},{Slot:6b,Count:3b}]}']
-        steps+=click(1)+photo('items-stock')+click(3)+['devtool client click at 98 33 left'+screen,'devtool client type key=backspace times=4','devtool client type Random Negative Effect',wait(4)]+photo('long-label')
+        steps+=click(1)+photo('items-stock')+click(3)+['devtool client click at 170 17 left'+screen,'devtool client type key=backspace times=4','devtool client type Random Negative Effect',wait(4)]+photo('long-label')
         steps+=click(30)+click(30)+photo('long-label-detail')+click(0)
         steps+=['setblock 10 5 12 minecraft:hopper 0 replace {Items:[{Slot:0b,id:"minecraft:blaze_rod",Count:1b}]}',wait(24)]+click(15)+photo('hopper-refresh')+click(30)+photo('hopper-detail')
         steps+=['replaceitem block 10 4 12 slot.container.9 minecraft:air',wait(10)]+photo('disabled-brew')+['devtool client hover 175 102 ticks=12 screenshot=missing-bill park=true'+screen]

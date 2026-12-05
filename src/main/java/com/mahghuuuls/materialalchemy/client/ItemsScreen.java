@@ -43,6 +43,26 @@ public final class ItemsScreen extends GuiContainer {
     private NBTTagList choices() { return data().getTagList("rows",10); }
     private int costPage;
     private net.minecraft.client.gui.GuiTextField search;
+    private net.minecraft.client.gui.FontRenderer searchFont;
+    private static final class SearchFont extends net.minecraft.client.gui.FontRenderer {
+        private final net.minecraft.client.gui.FontRenderer labels;
+
+        SearchFont(Minecraft client) {
+            super(client.gameSettings, new ResourceLocation("textures/font/ascii.png"), client.getTextureManager(), false);
+            labels = client.fontRenderer;
+            FONT_HEIGHT = labels.FONT_HEIGHT;
+        }
+
+        @Override public int drawStringWithShadow(String text, float x, float y, int color) {
+            return labels.drawString(text, x, y, color, false);
+        }
+
+        @Override public int getStringWidth(String text) { return labels.getStringWidth(text); }
+        @Override public String trimStringToWidth(String text, int width, boolean reverse) {
+            return labels.trimStringToWidth(text, width, reverse);
+        }
+    }
+
     private final EffectDirectory directory = new EffectDirectory();
 
     private boolean recipesList() { return current() && stand.view()==View.RECIPES && !details(); }
@@ -82,7 +102,10 @@ public final class ItemsScreen extends GuiContainer {
     @Override public void initGui() {
         String savedSearch=search==null ? "" : search.getText();
         super.initGui();
-        search=new net.minecraft.client.gui.GuiTextField(40,fontRenderer,guiLeft+9,guiTop+18,158,14);
+        if (searchFont==null) searchFont=new SearchFont(mc);
+        search=new net.minecraft.client.gui.GuiTextField(40,searchFont,guiLeft+92,guiTop+5,73,10);
+        search.setEnableBackgroundDrawing(false);
+        search.setTextColor(0x706876);
         search.setMaxStringLength(80);
         search.setText(savedSearch);
         addButton(new Tab(View.BREW, ItemStack.EMPTY));
@@ -291,9 +314,14 @@ public final class ItemsScreen extends GuiContainer {
         drawDefaultBackground();
         super.drawScreen(mx,my,ticks);
         if (directoryOpen() && data().getInteger("count")>0) {
+            GlStateManager.disableLighting();
+            int left=guiLeft+88, top=guiTop+3;
+            drawRect(left,top,left+81,top+12,0xffeeeeee);
+            drawRect(left,top,left+80,top+11,0xff888888);
+            drawRect(left+1,top+1,left+80,top+11,search.isFocused() ? 0xffe4e4e4 : 0xffd6d6d6);
             search.drawTextBox();
-            if (search.getText().isEmpty() && !search.isFocused())
-                fontRenderer.drawString(tr("search"),search.x+4,search.y+3,0xaaaaaa);
+            if (mx>=left && mx<left+81 && my>=top && my<top+12)
+                drawHoveringText(tr("search"),mx,my);
         }
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
@@ -384,7 +412,7 @@ public final class ItemsScreen extends GuiContainer {
         }
         if (directoryOpen() && data().getInteger("count")>0) {
             String count=tr(directory.matches.size()==1 ? "one_effect" : "effect_count",directory.matches.size());
-            fontRenderer.drawString(count,168-fontRenderer.getStringWidth(count),5,0x49443d);
+            fontRenderer.drawString(count,8,22,0x49443d);
             if (directory.matches.isEmpty()) fontRenderer.drawString(tr("no_matches"),9,40,0x49443d);
             return;
         }
@@ -420,6 +448,7 @@ public final class ItemsScreen extends GuiContainer {
         float scale=Math.max(0.85F, Math.min(1.0F, available/(float)Math.max(1,fontRenderer.getStringWidth(heading))));
         String label=fit(effectName,(int)(available/scale)-fontRenderer.getStringWidth(" "+potency))+" "+potency;
         GlStateManager.pushMatrix();
+        nextLevel.x=guiLeft+Math.min(152,34+(int)Math.ceil(fontRenderer.getStringWidth(label)*scale));
         GlStateManager.translate(30,19,0);
         GlStateManager.scale(scale,scale,1.0F);
         fontRenderer.drawString(label,0,0,0x302720);
