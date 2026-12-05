@@ -31,6 +31,29 @@ public final class ItemsContainer extends Container {
     public static final int PAGE_SIZE = 4;
     public static final int FORM_FIRST = 10, BACK = 13, PREVIOUS = 14, NEXT = 15;
     private int form, page, selected = -1;
+    private String recipeEffect = "";
+    private boolean indexSent;
+    public final java.util.List<Integer> clientEffects = new java.util.ArrayList<>();
+
+    public void receivePreview(NBTTagCompound data) {
+        if (data.hasKey("effectChunk")) {
+            if (data.getBoolean("first")) clientEffects.clear();
+            for (int effect : data.getIntArray("effectChunk")) clientEffects.add(effect);
+        } else preview = data;
+    }
+
+    private void sendEffectIndex(EntityPlayerMP player) {
+        int[] ids = FormulaCatalog.byEffect().values().stream()
+                .mapToInt(group -> net.minecraft.potion.Potion.getIdFromPotion(group.get(0).first().effect)).toArray();
+        for (int i = 0; i < ids.length; i += 256) {
+            NBTTagCompound chunk = new NBTTagCompound();
+            chunk.setBoolean("first", i == 0);
+            chunk.setIntArray("effectChunk", java.util.Arrays.copyOfRange(ids, i, Math.min(i + 256, ids.length)));
+            BrewChannel.CHANNEL.sendTo(new BrewChannel.Preview(windowId, chunk), player);
+        }
+        indexSent = true;
+    }
+
     private int pageCount = 1;
     private final Map<String,DrinkableFormula> listed = new java.util.HashMap<>();
     private DrinkableFormula selectedBatch;
@@ -66,6 +89,10 @@ public final class ItemsContainer extends Container {
         for (int i=StandStorage.INPUTS;i<last.size();i++) bottles += last.get(i).getCount();
         data.setInteger("output",bottles);
         listed.clear();
+        if (view == View.RECIPES) {
+            if (!indexSent) sendEffectIndex((EntityPlayerMP)owner);
+            data.setString("effect",recipeEffect);
+        }
         if ((view == View.BREW || view == View.RECIPES) && selected < 0) {
             java.util.Map<Item,Integer> stock = new java.util.HashMap<>();
             for (int i=0;i<StandStorage.INPUTS;i++) {
@@ -73,7 +100,8 @@ public final class ItemsContainer extends Container {
                 if (!stack.isEmpty()) stock.merge(stack.getItem(),stack.getCount(),Integer::sum);
             }
             java.util.List<DrinkableFormula> choices = new java.util.ArrayList<>();
-            for (FormulaOptions group : catalog) {
+            for (FormulaOptions group : view == View.RECIPES
+                    ? FormulaCatalog.byEffect().getOrDefault(recipeEffect, java.util.Collections.emptyList()) : catalog) {
                 if (view==View.RECIPES) choices.add(group.first());
                 else if (group.first().form==form) {
                     DrinkableFormula affordable=group.affordable(stock);
@@ -90,6 +118,7 @@ public final class ItemsContainer extends Container {
                 NBTTagCompound row=new NBTTagCompound();
                 row.setString("id",choice.id);
                 row.setString("name",choice.name);
+                row.setInteger("form",choice.form);
                 row.setTag("bottle",choice.bottle().writeToNBT(new NBTTagCompound()));
                 rows.appendTag(row);
                 listed.put(choice.id,choice);
@@ -122,11 +151,15 @@ public final class ItemsContainer extends Container {
     }
 
     public void request(EntityPlayerMP player, BrewChannel.Request msg) {
-        if (player.isSpectator() || windowId != msg.window || player.openContainer != this || player != owner || !canInteractWith(player)) return;
+        if ((player.isSpectator() && msg.action == 0) || windowId != msg.window || player.openContainer != this || player != owner || !canInteractWith(player)) return;
         List<FormulaOptions> catalog = FormulaCatalog.current();
         detectAndSendChanges();
         if (catalog.isEmpty()) return;
-        if (msg.action == 1 && selected < 0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
+        if (msg.action == 4 && view == View.RECIPES && selected < 0 && recipeEffect.isEmpty()
+                && FormulaCatalog.byEffect().containsKey(msg.id) && ticket.consume(msg.ticket)) {
+            recipeEffect=msg.id;
+            page=0;
+        } else if (msg.action == 1 && selected < 0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
             for (int i=0;i<catalog.size();i++) if (catalog.get(i).id.equals(msg.id)) { selected=i; selectedBatch=listed.get(msg.id); break; }
         } else if ((msg.action==2 || msg.action==3) && selected>=0 && catalog.get(selected).id.equals(msg.id)
                 && ticket.consume(msg.ticket)) {
@@ -151,6 +184,7 @@ public final class ItemsContainer extends Container {
         if (!canInteractWith(player)) return false;
         if (id >= 0 && id < View.values().length) {
             view = View.values()[id];
+            recipeEffect="";
             selected = -1;
             page = 0;
         } else if (view == View.BREW && id >= FORM_FIRST && id < FORM_FIRST+3) {
@@ -158,7 +192,10 @@ public final class ItemsContainer extends Container {
             selected=-1;
             page=0;
         } else if (view == View.BREW || view == View.RECIPES) {
-            if (id == BACK) selected=-1;
+            if (id == BACK) {
+                if (selected < 0) { recipeEffect=""; page=0; }
+                selected=-1;
+            }
             else if (id == PREVIOUS) page=Math.max(0,page-1);
             else if (id == NEXT) page=Math.min(pageCount-1,page+1);
             else return false;

@@ -10,7 +10,7 @@ public final class ClientGuiHandler extends ItemsGuiHandler {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
         mc.addScheduledTask(() -> {
             if (mc.player != null && mc.player.openContainer instanceof ItemsContainer && mc.player.openContainer.windowId == message.window)
-                ((ItemsContainer)mc.player.openContainer).preview = message.data;
+                ((ItemsContainer)mc.player.openContainer).receivePreview(message.data);
         });
     }
 

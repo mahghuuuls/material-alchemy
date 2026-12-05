@@ -13,6 +13,10 @@ import org.apache.logging.log4j.LogManager;
 
 public final class FormulaCatalog {
     private static List<FormulaOptions> formulas=Collections.emptyList();
+    private static Map<String,List<FormulaOptions>> byEffect = Collections.emptyMap();
+
+    public static Map<String,List<FormulaOptions>> byEffect() { return byEffect; }
+
     private FormulaCatalog() {}
 
     public static List<FormulaOptions> current() { return formulas; }
@@ -44,6 +48,17 @@ public final class FormulaCatalog {
             LogManager.getLogger("materialalchemy").error("Cannot read formulas in "+directory,ex);
         }
         formulas=Collections.unmodifiableList(new ArrayList<>(valid.values()));
+        Map<String,List<FormulaOptions>> groups = new LinkedHashMap<>();
+        for (FormulaOptions options : formulas) {
+            String effect = options.first().effect.getRegistryName().toString();
+            groups.computeIfAbsent(effect, key -> new ArrayList<>()).add(options);
+        }
+        groups.replaceAll((effect, options) -> {
+            options.sort(Comparator.comparingInt((FormulaOptions o) -> o.first().form)
+                    .thenComparing(o -> o.first().name, String.CASE_INSENSITIVE_ORDER).thenComparing(o -> o.id));
+            return Collections.unmodifiableList(options);
+        });
+        byEffect = Collections.unmodifiableMap(groups);
         LogManager.getLogger("materialalchemy").info("Loaded "+valid.size()+" brewing formulas: "+valid.keySet());
     }
 }

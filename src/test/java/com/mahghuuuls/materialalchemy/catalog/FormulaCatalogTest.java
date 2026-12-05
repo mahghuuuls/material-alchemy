@@ -108,4 +108,16 @@ class FormulaCatalogTest {
         assertEquals(Items.LINGERING_POTION,FormulaCatalog.current().get(1).first().bottle().getItem());
         assertEquals(Items.SPLASH_POTION,FormulaCatalog.current().get(2).first().bottle().getItem());
     }
+    @Test void effectDirectoryGroupsBasesAndFormsAndDropsRemovedDefinitions() throws Exception {
+        JsonObject splash=local("splash"); splash.addProperty("form","splash");
+        file("a",splash); file("b",local("alternate")); file("c",local("original"));
+        load();
+        assertEquals(1,FormulaCatalog.byEffect().size());
+        List<FormulaOptions> group=FormulaCatalog.byEffect().get("minecraft:fire_resistance");
+        assertEquals(Arrays.asList("test:alternate","test:original","test:splash"),
+                group.stream().map(option -> option.id).collect(Collectors.toList()));
+        Files.delete(directory.resolve("a.json"));
+        load();
+        assertEquals(2,FormulaCatalog.byEffect().get("minecraft:fire_resistance").size());
+    }
 }

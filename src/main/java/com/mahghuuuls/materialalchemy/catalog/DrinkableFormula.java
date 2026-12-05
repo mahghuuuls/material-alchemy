@@ -17,6 +17,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 public final class DrinkableFormula {
     public final String id;
     public final String name;
+    public final Potion effect;
     public final int yield;
     public final int form;
     public final String potencyId, durationId;
@@ -40,7 +41,7 @@ public final class DrinkableFormula {
             case "lingering": form=2; break;
             default: throw new IllegalArgumentException("Unknown form "+json.get("form"));
         }
-        Potion effect=effect(json);
+        effect=effect(json);
         int level = positive(potency.get("level"));
         if (level > 128) throw new IllegalArgumentException("Unrepresentable potency " + level);
         result = DrinkableBottle.make(effect,level,positive(duration.get("ticks")),form);
