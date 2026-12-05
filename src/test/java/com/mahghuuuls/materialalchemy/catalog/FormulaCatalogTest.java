@@ -68,6 +68,17 @@ class FormulaCatalogTest {
         assertEquals(Collections.singletonList("test:tiers"),load());
     }
 
+    @Test void levelArrowsStepAcrossDistinctNumericLevels() throws Exception {
+        JsonObject f=local("levels");
+        f.add("potency",new JsonParser().parse("[{\"id\":\"upper\",\"level\":4,\"cost\":{}},{\"id\":\"low\",\"level\":1,\"cost\":{}},{\"id\":\"alt\",\"level\":1,\"cost\":{}}]"));
+        file("levels",f);
+        load();
+        FormulaOptions group=FormulaCatalog.current().get(0);
+        assertSame(group.tiers.get("low"),group.adjacentLevel(group.first(),false));
+        assertSame(group.first(),group.adjacentLevel(group.tiers.get("alt"),true));
+        assertNull(group.adjacentLevel(group.tiers.get("alt"),false));
+    }
+
     @Test void duplicateIdentityIsAmbiguousEvenIfOneDefinitionIsBroken() throws Exception {
         file("first",local("duplicate"));
         JsonObject bad=local("duplicate"); bad.addProperty("effect","absent:effect");
