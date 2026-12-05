@@ -53,7 +53,7 @@ public final class DeliveryProbe {
         EntityPlayerMP player;
         EntityCow neighbor;
         Potion effect;
-        int form,level,playerHits,nearHits;
+        int form,level,expectedTicks,playerHits,nearHits;
         int firstTicks,nearTicks,firstAmp;
         float healing,nearHeal;
         double distance;
@@ -116,11 +116,11 @@ public final class DeliveryProbe {
                 require(decoded.size()==1,"bottle effect count");
                 Trial t=new Trial();t.player=player;t.effect=decoded.get(0).getPotion();
                 t.form=stack.getItem()==Items.POTIONITEM?0:stack.getItem()==Items.SPLASH_POTION?1:2;
-                t.level=Integer.parseInt(a[4]);t.key=a[2]+"/"+a[3];
+                t.level=Integer.parseInt(a[4]);t.expectedTicks=Integer.parseInt(a[5]);t.key=a[2]+"/"+a[3];
                 require(t.effect.getRegistryName().toString().equals(a[2]) && t.form==Integer.parseInt(a[3])
                     && decoded.get(0).getAmplifier()==t.level-1,"bottle identity mismatch");
                 if(a[2].equals("deliveryprobe:high")) require(Potion.getIdFromPotion(t.effect)>255,"expected a high registry ID");
-                if(!t.effect.isInstant()) require(decoded.get(0).getDuration()==2400,"saved duration mismatch");
+                if(!t.effect.isInstant()) require(decoded.get(0).getDuration()==t.expectedTicks,"saved duration mismatch");
                 player.clearActivePotions();player.setPositionAndUpdate(30.5,4,12.5);
                 player.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(200);
                 player.setHealth(10);player.setFire(0);player.extinguish();
@@ -144,10 +144,13 @@ public final class DeliveryProbe {
                     require(t.healing==per*t.playerHits && player.getHealth()==10+t.healing,"unexpected healing "+t.healing+" health="+player.getHealth());
                     if(t.form==1) require(t.nearHeal>0 && t.nearHeal<t.healing,"no splash healing falloff");
                 } else {
-                    require(t.firstTicks==2400 && t.firstAmp==t.level-1,"first application "+t.firstTicks+" amp "+t.firstAmp);
+                    require(t.firstTicks==t.expectedTicks && t.firstAmp==t.level-1,"first application "+t.firstTicks+" amp "+t.firstAmp);
                     PotionEffect active=player.getActivePotionEffect(t.effect);
-                    require(active!=null && active.getDuration()>=2310 && active.getDuration()<=2400,"wrong player effect after elapsed ticks");
-                    if(t.form==1) require(t.nearTicks==(int)((1-t.distance/4)*2400+0.5) && t.nearTicks<2400,"nearby duration "+t.nearTicks+" at "+t.distance);
+                    if(t.expectedTicks>90) require(active!=null && active.getDuration()>=t.expectedTicks-90 && active.getDuration()<=t.expectedTicks,"wrong player effect after elapsed ticks");
+                    if(t.form==1) {
+                        int attenuated=(int)((1-t.distance/4)*t.expectedTicks+0.5);
+                        require(t.nearTicks==(attenuated>20 ? attenuated : 0),"nearby duration "+t.nearTicks+" at "+t.distance);
+                    }
                 }
                 if(t.form==2) {
                     List<EntityAreaEffectCloud> clouds=world.getEntitiesWithinAABB(EntityAreaEffectCloud.class,player.getEntityBoundingBox().grow(5));
@@ -160,7 +163,7 @@ public final class DeliveryProbe {
                 return;
             }
             if(a[0].equals("after")){
-                if(t.form==2 && !t.effect.isInstant()) require(player.isPotionActive(t.effect),"effect ended with removed cloud");
+                if(t.form==2 && !t.effect.isInstant() && t.expectedTicks>90) require(player.isPotionActive(t.effect),"effect ended with removed cloud");
                 log("FINISHED "+t.key);t.neighbor.setDead();trial=null;player.clearActivePotions();return;
             }
             throw new CommandException("unknown operation");

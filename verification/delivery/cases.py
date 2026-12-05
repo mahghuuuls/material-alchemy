@@ -8,6 +8,7 @@ def write(path,value):
 
 def seed(folder,profile):
     kinds={'vanilla':[('minecraft:fire_resistance','magma_cream'),('minecraft:instant_health','glistering_melon')],
+           'fraction':[('minecraft:fire_resistance','magma_cream')],
            'provider':[('potioncore:archery','feather')], 'extended':[('deliveryprobe:high','quartz')]}[profile]
     make,apply,entries={}, {}, []
     def click(n): return ['devtool client click button %d expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done'%n,wait(8)]
@@ -16,13 +17,14 @@ def seed(folder,profile):
     for effect,ingredient in kinds:
         if ingredient=='glistering_melon': ingredient='speckled_melon'
         for formnum,form in enumerate(('drinkable','splash','lingering')):
+            ticks=(10,21,19)[formnum] if profile=='fraction' else 2400
             key=effect.split(':')[1]+'-'+form
             formula=dict(id='measurement:'+key,name=effect.split(':')[1].replace('_',' ').title(),form=form,effect=effect,
                     baseCost={'minecraft:'+ingredient:1},formCost={},potency=dict(level=5,cost={}))
             formula['yield']=1
-            if effect!='minecraft:instant_health': formula['duration']=dict(ticks=2400,cost={})
+            if effect!='minecraft:instant_health': formula['duration']=dict(ticks=ticks,cost={})
             if form=='lingering' and effect!='minecraft:instant_health':
-                formula['duration']=[dict(id='two_minutes',ticks=2400,cost={}),dict(id='one_minute',ticks=1200,cost={})]
+                formula['duration']=[dict(id='first',ticks=ticks,cost={}),dict(id='one_minute',ticks=1200,cost={})]
             write(folder/'formulas'/(key+'.json'),formula)
             slot=len(entries);entries.append(key)
             block='setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:2,Items:[{Slot:0b,id:"minecraft:'+ingredient+'",Count:1b,Damage:0s},{Slot:1b,id:"minecraft:glass_bottle",Count:1b,Damage:0s}]}'
@@ -41,7 +43,7 @@ def seed(folder,profile):
                           'devtool client hover %d 62 ticks=14 screenshot=delivery-reloaded-%s park=true expect=net.minecraft.client.gui.inventory.GuiChest wait=done'%(88+18*slot,key),
                           'devtool client close wait=done']
             apply['use_'+key]=dict(commands=reload_hover+['gamerule naturalRegeneration false','gamemode survival @s',
-                  'deliverycheck apply %d %s %d 5'%(slot,effect,formnum),
+                  'deliverycheck apply %d %s %d 5 %d'%(slot,effect,formnum,ticks),
                   {'command':'deliverycheck verify','delayTicks':65},
                   {'command':'deliverycheck after','delayTicks':8}],result=True)
     if profile=='vanilla':

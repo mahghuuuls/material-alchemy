@@ -36,6 +36,11 @@ public final class BottleDescription {
     public static String duration(ItemStack bottle,PotionEffect effect) {
         if (effect.getPotion().isInstant()) return I18n.translateToLocal("materialalchemy.instant");
         String time=Potion.getPotionDurationString(effect,1.0F);
+        int remainder=effect.getDuration()%20;
+        if (remainder!=0) {
+            int hundredths=remainder*5;
+            time+="."+(hundredths<10 ? "0" : "")+hundredths;
+        }
         if (bottle.getItem()==Items.SPLASH_POTION) return I18n.translateToLocalFormatted("materialalchemy.direct_hit",time);
         if (bottle.getItem()==Items.LINGERING_POTION) return I18n.translateToLocalFormatted("materialalchemy.per_application",time);
         return time;
