@@ -78,4 +78,23 @@ class StandStorageTest {
         assertThrows(IllegalArgumentException.class, () -> StandStorage.read(tile));
         assertEquals(3, tile.getInteger(StandStorage.FORMAT));
     }
+
+    @Test
+    void everySlotSurvivesRepeatedSerialization() {
+        NonNullList<ItemStack> stock = NonNullList.withSize(StandStorage.SLOTS, ItemStack.EMPTY);
+        for (int slot = 0; slot < stock.size(); slot++) {
+            ItemStack stack = new ItemStack(Items.DYE, 1 + slot % 31, slot % 16);
+            stack.setStackDisplayName("Slot " + slot);
+            stock.set(slot, stack);
+        }
+        NBTTagCompound saved = new NBTTagCompound();
+        StandStorage.write(saved, stock);
+        NBTTagCompound expected = saved.copy();
+        for (int pass = 0; pass < 3; pass++) StandStorage.write(saved, StandStorage.read(saved));
+        assertEquals(expected, saved);
+        NonNullList<ItemStack> restored = StandStorage.read(saved);
+        for (int i = 0; i < stock.size(); i++) {
+            assertTrue(ItemStack.areItemStacksEqual(stock.get(i), restored.get(i)));
+        }
+    }
 }

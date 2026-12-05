@@ -45,7 +45,7 @@ public final class DrinkableFormula {
         if (level > 128) throw new IllegalArgumentException("Unrepresentable potency " + level);
         result = DrinkableBottle.make(effect,level,positive(duration.get("ticks")),form);
         yield = positive(json.get("yield"));
-        int capacity = StandLayout.OUTPUTS * Math.min(64, result.getMaxStackSize());
+        long capacity = (long) StandLayout.OUTPUTS * StandLayout.bottleStackLimit(result);
         if (yield > capacity) {
             throw new IllegalArgumentException(id + " yields " + yield + " bottles; " + StandLayout.OUTPUTS
                     + " empty output slots hold " + capacity);

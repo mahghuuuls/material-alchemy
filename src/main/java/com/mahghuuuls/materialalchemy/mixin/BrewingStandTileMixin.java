@@ -177,7 +177,8 @@ public abstract class BrewingStandTileMixin extends TileEntityLockable implement
             IItemHandler sided = new SidedInvWrapper(stand, face == null ? EnumFacing.UP : face);
             IItemHandler original = face == null ? new InvWrapper(stand) : sided;
             alchemyHandlers[index] = new StandHandler(() -> {
-                if (alchemyReading || world == null) return EmptyHandler.INSTANCE;
+                if (alchemyReading || world == null || isInvalid() || !world.isBlockLoaded(pos)
+                        || world.getTileEntity(pos) != stand) return EmptyHandler.INSTANCE;
                 if (!alchemyEnsure()) return original;
                 return alchemyUnreadable ? EmptyHandler.INSTANCE : sided;
             });

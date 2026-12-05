@@ -1,5 +1,6 @@
 package com.mahghuuuls.materialalchemy.brewing;
 
+import com.mahghuuuls.materialalchemy.StandLayout;
 import com.mahghuuuls.materialalchemy.catalog.DrinkableFormula;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,12 +35,13 @@ public final class BatchQuote {
         }
         affordable = paid;
         ItemStack result = formula.bottle();
-        int room = 0;
+        long room = 0;
+        int stackLimit = StandLayout.bottleStackLimit(result);
         int remaining = formula.yield;
         for (int i = inputs; i < after.size(); ++i) {
             ItemStack slot = after.get(i);
             if (!slot.isEmpty() && (!ItemStack.areItemsEqual(slot,result) || !ItemStack.areItemStackTagsEqual(slot,result))) continue;
-            int space = Math.max(0, Math.min(64,result.getMaxStackSize()) - slot.getCount());
+            int space = Math.max(0, stackLimit - slot.getCount());
             room += space;
             int add = Math.min(remaining, space);
             if (add == 0) continue;
@@ -48,7 +50,7 @@ public final class BatchQuote {
             after.set(i,replacement);
             remaining -= add;
         }
-        outputRoom = room;
+        outputRoom = (int) Math.min(Integer.MAX_VALUE, room);
     }
 
     public boolean canBrew(DrinkableFormula formula) { return affordable && outputRoom >= formula.yield; }
