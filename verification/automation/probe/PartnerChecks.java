@@ -29,6 +29,8 @@ final class PartnerChecks {
     private static NBTTagCompound initialItems;
     private static net.minecraft.inventory.IInventory feeder;
     private static ItemStack expectedInput, expectedReagent;
+    private static net.minecraftforge.common.ForgeChunkManager.Ticket ticket;
+    private static final BlockPos FURNACE=POS.east(3);
     static void afterTicks(WorldServer world){
         if(world!=observedWorld)return;
         TileEntityBrewingStand stand=(TileEntityBrewingStand)world.getTileEntity(POS);
@@ -49,7 +51,12 @@ final class PartnerChecks {
         observedWorld=null;
         NBTTagCompound after=stand.writeToNBT(new NBTTagCompound());
         if(partner.equals("extra"))StockProbe.log("fire-only fuel charges="+stand.getField(1));
-        if(initialItems.equals(after) && world.getBlockState(POS.down()).getBlock()==Blocks.FIRE
+        net.minecraft.inventory.IInventory oven=(net.minecraft.inventory.IInventory)world.getTileEntity(FURNACE);
+        ItemStack cooked=oven.getStackInSlot(2);
+        boolean active=cooked.getItem()==Items.IRON_INGOT && cooked.getCount()>=2;
+        StockProbe.log("same-chunk furnace ingots="+cooked.getCount());
+        net.minecraftforge.common.ForgeChunkManager.releaseTicket(ticket);
+        if(active && initialItems.equals(after) && world.getBlockState(POS.down()).getBlock()==Blocks.FIRE
                 && (!partner.equals("extra") || stand.getField(1)>0))
             StockProbe.log("world ticks "+partner+" PASS");
         else StockProbe.log("world ticks "+partner+" FAILED "+after);
@@ -77,6 +84,13 @@ final class PartnerChecks {
         w.setBlockState(POS.down(),Blocks.FIRE.getDefaultState());
         w.setBlockState(POS,Blocks.BREWING_STAND.getDefaultState());
         TileEntityBrewingStand tile=(TileEntityBrewingStand)w.getTileEntity(POS);
+        ticket=net.minecraftforge.common.ForgeChunkManager.requestTicket(StockProbe.instance,w,net.minecraftforge.common.ForgeChunkManager.Type.NORMAL);
+        check(ticket!=null,"fixture ticket unavailable");
+        net.minecraftforge.common.ForgeChunkManager.forceChunk(ticket,new ChunkPos(POS));
+        w.setBlockState(FURNACE,Blocks.FURNACE.getDefaultState());
+        net.minecraft.inventory.IInventory oven=(net.minecraft.inventory.IInventory)w.getTileEntity(FURNACE);
+        oven.setInventorySlotContents(0,new ItemStack(Blocks.IRON_ORE,8));
+        oven.setInventorySlotContents(1,new ItemStack(Items.COAL));
         observedWorld=w;partner=name;finishTick=w.getTotalWorldTime()+450;
         if(name.equals("extra")){
             check(tile.isEmpty(),"stand already occupied");

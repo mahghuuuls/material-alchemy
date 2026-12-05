@@ -36,6 +36,11 @@ public final class StockProbe extends CommandBase {
     private static DrinkableFormula formula(int yield) {
         return FormulaCatalog.current().stream().map(FormulaOptions::first).filter(f -> f.yield==yield).findFirst().get();
     }
+    @Mod.Instance("stockprobe") public static StockProbe instance;
+    @Mod.EventHandler public void init(net.minecraftforge.fml.common.event.FMLInitializationEvent event) {
+        net.minecraftforge.common.ForgeChunkManager.setForcedChunkLoadingCallback(this, (tickets, world) ->
+            tickets.forEach(net.minecraftforge.common.ForgeChunkManager::releaseTicket));
+    }
     @Mod.EventHandler public void start(FMLServerStartingEvent e) {e.registerServerCommand(this);}
     public String getName(){return "stockcheck";}
     public String getUsage(ICommandSender s){return "stockcheck seed|brew|freeze|reload|restart|break";}
