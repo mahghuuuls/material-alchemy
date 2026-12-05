@@ -18,6 +18,7 @@ public final class DrinkableFormula {
     public final String id;
     public final String name;
     public final Potion effect;
+    public final int level;
     public final int yield;
     public final int form;
     public final String potencyId, durationId;
@@ -42,7 +43,7 @@ public final class DrinkableFormula {
             default: throw new IllegalArgumentException("Unknown form "+json.get("form"));
         }
         effect=effect(json);
-        int level = positive(potency.get("level"));
+        level = positive(potency.get("level"));
         if (level > 128) throw new IllegalArgumentException("Unrepresentable potency " + level);
         result = DrinkableBottle.make(effect,level,positive(duration.get("ticks")),form);
         yield = positive(json.get("yield"));

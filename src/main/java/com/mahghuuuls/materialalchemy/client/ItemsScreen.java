@@ -31,7 +31,7 @@ public final class ItemsScreen extends GuiContainer {
     private static final ResourceLocation RECIPE_BOOK = new ResourceLocation("materialalchemy", "textures/gui/recipe_book.png");
 
     private final ItemsContainer stand;
-    private GuiButton brew, back, previous, next, more, nextLevel;
+    private GuiButton brew, back, previous, next, more, lowerLevel, nextLevel;
     private final GuiButton[] forms = new GuiButton[3];
     private final GuiButton[] rows = new GuiButton[ItemsContainer.PAGE_SIZE];
     private static final String[] FORM_NAMES={"drinkable","splash","lingering"};
@@ -113,7 +113,8 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.OUTPUT, new ItemStack(Blocks.HOPPER)));
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
         brew = addButton(new BrewButton(guiLeft+DETAIL_LEFT, guiTop+82));
-        nextLevel=addButton(new PageArrow(22,guiLeft+152,guiTop+15,1));
+        lowerLevel=addButton(new PageArrow(24,guiLeft+121,guiTop+16,-1));
+        nextLevel=addButton(new PageArrow(22,guiLeft+153,guiTop+16,1));
         back = addButton(new PageArrow(ItemsContainer.BACK,guiLeft+8,guiTop+3,-1));
         previous = addButton(new PageArrow(ItemsContainer.PREVIOUS,guiLeft+32,guiTop+105,-1));
         next = addButton(new PageArrow(ItemsContainer.NEXT,guiLeft+152,guiTop+105,1));
@@ -244,9 +245,9 @@ public final class ItemsScreen extends GuiContainer {
         brewCosts.reset();
         if (b==more) { costPage++; return; }
         costPage=0;
-        if (b==nextLevel) {
+        if (b==nextLevel || b==lowerLevel) {
             BrewChannel.CHANNEL.sendToServer(new BrewChannel.Request(stand.windowId,data().getLong("ticket"),
-                    data().getString("id"),2));
+                    data().getString("id"),b==nextLevel ? 2 : 5));
             return;
         }
         if (b.id>=30 && directoryOpen()) {
@@ -304,7 +305,9 @@ public final class ItemsScreen extends GuiContainer {
         int yield=data().getInteger("yield");
         brew.displayString=tr(yield==1 ? "brew_one" : "brew_many",yield);
         back.visible=details() || (recipesList() && !directoryOpen());
-        nextLevel.visible=details() && data().getBoolean("chooseLevel");
+        nextLevel.enabled=data().getBoolean("higher");
+        lowerLevel.enabled=data().getBoolean("lower");
+        lowerLevel.visible=nextLevel.visible=details() && (nextLevel.enabled || lowerLevel.enabled);
         if (details()) positionLevelControl();
         more.visible=details() && costs().tagCount()>6;
         previous.visible=next.visible=list && pages()>1;
@@ -325,8 +328,8 @@ public final class ItemsScreen extends GuiContainer {
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b==back ? tr("back") : b.displayString,mx,my);
-            else if (b==nextLevel) {
-                drawHoveringText(tr("next_level"),mx,my);
+            else if (b==nextLevel || b==lowerLevel) {
+                drawHoveringText(tr(b==nextLevel ? "next_level" : "previous_level"),mx,my);
                 return;
             }
             else if (b==previous || b==next || b==more) drawHoveringText(tr(b==previous ? "previous_page" : b==next ? "next_page" : "more_costs"),mx,my);
@@ -346,8 +349,7 @@ public final class ItemsScreen extends GuiContainer {
             if (effect!=null) {
                 String hint=BottleDescription.hint(bottle,effect);
                 String name=I18n.format(effect.getEffectName())+" "+BottleDescription.potency(effect);
-                int available=nextLevel.visible ? 117 : 138;
-                if (my<guiTop+29 && fontRenderer.getStringWidth(name)>available) drawHoveringText(name,mx,my);
+                if (my<guiTop+29 && headingLabel.endsWith("...")) drawHoveringText(name,mx,my);
                 else if (!hint.isEmpty()) drawHoveringText(hint,mx,my);
             }
         }
@@ -432,19 +434,22 @@ public final class ItemsScreen extends GuiContainer {
     private int firstCost() { return 6*Math.floorMod(costPage,Math.max(1,(costs().tagCount()+5)/6)); }
     private ItemStack ingredient(NBTTagCompound c) { return new ItemStack(Item.getByNameOrId(c.getString("item"))); }
 
-    private String headingLabel;
+    private String headingLabel, levelLabel;
+    private int levelX;
     private float headingScale;
 
     private void positionLevelControl() {
         ItemStack bottle=new ItemStack(data().getCompoundTag("bottle"));
         PotionEffect effect=PotionUtils.getEffectsFromStack(bottle).get(0);
         String effectName=I18n.format(effect.getEffectName());
-        String potency=BottleDescription.potency(effect);
-        String heading=effectName+" "+potency;
-        int available=nextLevel.visible ? 117 : 138;
-        headingScale=Math.max(0.85F, Math.min(1.0F, available/(float)Math.max(1,fontRenderer.getStringWidth(heading))));
-        headingLabel=fit(effectName,(int)(available/headingScale)-fontRenderer.getStringWidth(" "+potency))+" "+potency;
-        nextLevel.x=guiLeft+Math.min(152,34+(int)Math.ceil(fontRenderer.getStringWidth(headingLabel)*headingScale));
+        levelLabel=BottleDescription.potency(effect);
+        if (fontRenderer.getStringWidth(levelLabel)>32) levelLabel=Integer.toString(effect.getAmplifier()+1);
+        int width=fontRenderer.getStringWidth(levelLabel);
+        lowerLevel.x=nextLevel.x-14-Math.max(18,width+6);
+        levelX=nextLevel.visible ? (lowerLevel.x+14+nextLevel.x-width)/2-guiLeft : 167-width;
+        int available=(nextLevel.visible ? lowerLevel.x-guiLeft : levelX)-34;
+        headingScale=Math.max(0.85F, Math.min(1.0F, available/(float)Math.max(1,fontRenderer.getStringWidth(effectName))));
+        headingLabel=fit(effectName,(int)(available/headingScale));
     }
 
     private void drawDetail() {
@@ -464,6 +469,7 @@ public final class ItemsScreen extends GuiContainer {
         GlStateManager.scale(headingScale,headingScale,1.0F);
         fontRenderer.drawString(headingLabel,0,0,0x302720);
         GlStateManager.popMatrix();
+        fontRenderer.drawString(levelLabel,levelX,19,0x55445f);
         int form=bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0;
         String duration=BottleDescription.duration(bottle,effect);
         if (form==0 || effect.getPotion().isInstant()) {

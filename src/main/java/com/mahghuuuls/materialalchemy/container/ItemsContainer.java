@@ -143,7 +143,8 @@ public final class ItemsContainer extends Container {
         if (selected >= 0 && (view == View.BREW || view == View.RECIPES)) {
             FormulaOptions group=catalog.get(selected);
             DrinkableFormula formula = selectedBatch;
-            data.setBoolean("chooseLevel",group.tiers.size()>1);
+            data.setBoolean("lower",group.adjacentLevel(formula,false)!=null);
+            data.setBoolean("higher",group.adjacentLevel(formula,true)!=null);
             BatchQuote quote = new BatchQuote(formula,last,StandStorage.INPUTS);
             data.setString("id",formula.id);
             data.setString("name",formula.name);
@@ -180,9 +181,10 @@ public final class ItemsContainer extends Container {
             page=0;
         } else if (msg.action == 1 && selected < 0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
             for (int i=0;i<catalog.size();i++) if (catalog.get(i).id.equals(msg.id)) { selected=i; selectedBatch=listed.get(msg.id); break; }
-        } else if (msg.action==2 && selected>=0 && catalog.get(selected).id.equals(msg.id)
+        } else if ((msg.action==2 || msg.action==5) && selected>=0 && catalog.get(selected).id.equals(msg.id)
                 && ticket.consume(msg.ticket)) {
-            selectedBatch=catalog.get(selected).nextLevel(selectedBatch);
+            DrinkableFormula target=catalog.get(selected).adjacentLevel(selectedBatch,msg.action==2);
+            if (target!=null) selectedBatch=target;
         } else if (msg.action == 0 && view == View.BREW && selected >= 0
                 && catalog.get(selected).id.equals(msg.id) && ticket.consume(msg.ticket)) {
             if (((AlchemyStand)stand).alchemyBrew(selectedBatch)) {

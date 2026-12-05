@@ -50,14 +50,16 @@ class FormulaCatalogTest {
         write(root.resolve("tiers.json"),"{\"duration\":{\"quick\":{\"ticks\":80,\"cost\":{\"minecraft:sugar\":1}},\"long\":{\"ticks\":400,\"cost\":{\"minecraft:redstone\":9}},\"unused\":false}}");
         assertEquals(Collections.singletonList("test:tiers"),load());
         FormulaOptions group=FormulaCatalog.current().get(0);
-        DrinkableFormula selected=group.nextLevel(group.first());
+        DrinkableFormula selected=group.adjacentLevel(group.first(),true);
         assertEquals(Integer.valueOf(5),selected.cost.get(Items.COAL));
         assertFalse(selected.cost.containsKey(Items.REDSTONE));
         assertEquals(Integer.valueOf(3),selected.cost.get(Items.GLASS_BOTTLE));
         assertEquals(1,PotionUtils.getEffectsFromStack(selected.bottle()).get(0).getAmplifier());
         assertEquals(400,PotionUtils.getEffectsFromStack(selected.bottle()).get(0).getDuration());
         assertEquals(400,PotionUtils.getEffectsFromStack(group.first().bottle()).get(0).getDuration());
-        assertSame(group.first(),group.nextLevel(selected));
+        assertNull(group.adjacentLevel(selected,true));
+        assertNull(group.adjacentLevel(group.first(),false));
+        assertSame(group.first(),group.adjacentLevel(selected,false));
         JsonObject multiple=local("multiple");
         multiple.add("duration",new JsonParser().parse("[\"quick\",\"long\"]"));
         file("multiple",multiple);
