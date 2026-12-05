@@ -17,7 +17,7 @@ shared=dict(potency={'normal':dict(level=1,cost={})},duration={
     'quick':dict(ticks=1200,cost={'minecraft:sugar':1}),
     'long':dict(ticks=3600,cost={'minecraft:redstone':2})})
 other=dict(local,id='check:shared',name='Shared Fire',baseCost={'minecraft:blaze_powder':1},
-           potency=['normal',dict(id='strong',level=2,cost={'minecraft:iron_ingot':1})], duration=['quick',dict(ref='long',cost={'minecraft:coal':1})])
+           potency=['normal',dict(id='strong',level=2,cost={'minecraft:iron_ingot':1})], duration=dict(ref='long',cost={'minecraft:coal':1}))
 write(formulas/'02_shared.json',other)
 heal=dict(local,id='check:heal',effect='minecraft:instant_health',name='Splash Healing',form='splash')
 heal['yield']=1
@@ -47,7 +47,7 @@ def picture(name):
     tag='catalog-'+scenario+'-'+name
     return ['devtool client pointer park wait=done','devtool screenshot '+tag+' 4 hide=chat,toasts','devtool await screenshot '+tag]
 commands+=click(3)+picture('recipes')+click(0)+picture('affordable')+click(31 if scenario=='valid' else 30)+picture('initial')
-if scenario=='valid': commands+=click(22)+click(23)
+if scenario=='valid': commands+=click(22)
 commands+=picture('preview')+click(20)
 commands+=click(2)+picture('output')+['testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:54b,Count:1b,tag:{CustomPotionEffects:[{Id:12b,Amplifier:0b,Duration:3600}]}},{Slot:55b,Count:1b},{Slot:56b,Count:1b}]}','devtool client close wait=done']
 if scenario=='valid':

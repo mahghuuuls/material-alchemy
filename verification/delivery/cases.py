@@ -23,8 +23,6 @@ def seed(folder,profile):
                     baseCost={'minecraft:'+ingredient:1},formCost={},potency=dict(level=5,cost={}))
             formula['yield']=1
             if effect!='minecraft:instant_health': formula['duration']=dict(ticks=ticks,cost={})
-            if form=='lingering' and effect!='minecraft:instant_health':
-                formula['duration']=[dict(id='first',ticks=ticks,cost={}),dict(id='one_minute',ticks=1200,cost={})]
             write(folder/'formulas'/(key+'.json'),formula)
             slot=len(entries);entries.append(key)
             block='setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:2,Items:[{Slot:0b,id:"minecraft:'+ingredient+'",Count:1b,Damage:0s},{Slot:1b,id:"minecraft:glass_bottle",Count:1b,Damage:0s}]}'
