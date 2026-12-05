@@ -17,10 +17,12 @@ def seed(folder,profile):
         if ingredient=='glistering_melon': ingredient='speckled_melon'
         for formnum,form in enumerate(('drinkable','splash','lingering')):
             key=effect.split(':')[1]+'-'+form
-            formula=dict(id='measurement:'+key,name=key,form=form,effect=effect,
+            formula=dict(id='measurement:'+key,name=effect.split(':')[1].replace('_',' ').title(),form=form,effect=effect,
                     baseCost={'minecraft:'+ingredient:1},formCost={},potency=dict(level=5,cost={}))
             formula['yield']=1
             if effect!='minecraft:instant_health': formula['duration']=dict(ticks=2400,cost={})
+            if form=='lingering' and effect!='minecraft:instant_health':
+                formula['duration']=[dict(id='two_minutes',ticks=2400,cost={}),dict(id='one_minute',ticks=1200,cost={})]
             write(folder/'formulas'/(key+'.json'),formula)
             slot=len(entries);entries.append(key)
             block='setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:2,Items:[{Slot:0b,id:"minecraft:'+ingredient+'",Count:1b,Damage:0s},{Slot:1b,id:"minecraft:glass_bottle",Count:1b,Damage:0s}]}'

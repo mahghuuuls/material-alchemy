@@ -221,6 +221,12 @@ public final class ItemsScreen extends GuiContainer {
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
         }
+        if (details() && my>=guiTop+3 && my<guiTop+14) {
+            int start=32+fontRenderer.getStringWidth(title(stand.view()));
+            String formula=data().getString("name");
+            if (mx>=guiLeft+start && mx<guiLeft+168 && fontRenderer.getStringWidth(formula)>168-start)
+                drawHoveringText(formula,mx,my);
+        }
         if (details() && mx>=guiLeft+8 && mx<guiLeft+148 && my>=guiTop+17 && my<guiTop+45) {
             ItemStack bottle=new ItemStack(data().getCompoundTag("bottle"));
             PotionEffect effect=BottleDescription.markedEffect(bottle);
@@ -306,7 +312,9 @@ public final class ItemsScreen extends GuiContainer {
         String formula=data().getString("name");
         if (!formula.equals(effectName)) {
             int left = 32 + fontRenderer.getStringWidth(title(stand.view()));
-            fontRenderer.drawString(fontRenderer.trimStringToWidth(formula,168-left),left,5,0x554d44);
+            String label=fontRenderer.getStringWidth(formula)<=168-left ? formula
+                    : fontRenderer.trimStringToWidth(formula,168-left-fontRenderer.getStringWidth("..."))+"...";
+            fontRenderer.drawString(label,left,5,0x554d44);
         }
         itemRender.renderItemAndEffectIntoGUI(bottle,8,21);
         String potency=BottleDescription.potency(effect);
@@ -317,7 +325,7 @@ public final class ItemsScreen extends GuiContainer {
             fontRenderer.drawString(tr("form_duration",tr(FORM_NAMES[form]),duration),30,30,0x49443d);
         } else {
             fontRenderer.drawString(tr(FORM_NAMES[form]),30,28,0x49443d);
-            fontRenderer.drawString(duration,30,37,0x49443d);
+            fontRenderer.drawString(duration,nextDuration.visible ? 8 : 30,37,0x49443d);
         }
         GlStateManager.disableLighting();
         fontRenderer.drawString(tr("ingredients"),DETAIL_LEFT,47,DETAIL_TEXT_COLOR);
