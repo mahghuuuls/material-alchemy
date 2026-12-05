@@ -326,7 +326,10 @@ public final class ItemsScreen extends GuiContainer {
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b==back ? tr("back") : b.displayString,mx,my);
-            else if (b==nextLevel || b==nextDuration) drawHoveringText(tr(b==nextLevel ? "next_level" : "next_duration"),mx,my);
+            else if (b==nextLevel || b==nextDuration) {
+                drawHoveringText(tr(b==nextLevel ? "next_level" : "next_duration"),mx,my);
+                return;
+            }
             else if (b==previous || b==next || b==more) drawHoveringText(tr(b==previous ? "previous_page" : b==next ? "next_page" : "more_costs"),mx,my);
             else if (b==brew) drawBrewTooltip(mx,my);
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
