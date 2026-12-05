@@ -5,7 +5,7 @@
   "effect": "minecraft:night_vision",
   "yield": 1,
   "baseCost": {
-    "minecraft:golden_carrot": 1
+    "minecraft:golden_carrot": 12
   },
   "formCost": {},
   "potency": {

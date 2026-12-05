@@ -233,6 +233,13 @@
       "devtool client pointer park wait=done",
       "devtool screenshot party-all-recipes 4 hide=chat,toasts",
       "devtool await screenshot party-all-recipes",
+      "devtool client click button 31 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {"command": "devtool client screen wait=done", "delayTicks": 8},
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-double-count 4 hide=chat,toasts",
+      "devtool await screenshot party-double-count",
+      "devtool client click button 13 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {"command": "devtool client screen wait=done", "delayTicks": 8},
       "devtool client click button 32 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       {
         "command": "devtool client screen wait=done",

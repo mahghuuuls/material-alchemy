@@ -239,6 +239,7 @@ public final class ItemsScreen extends GuiContainer {
             else if(data().getInteger("count")>0) fontRenderer.drawSplitString(tr("no_affordable"),34,33,130,0x555555);
         }
     }
+    private static final int DETAIL_TEXT_COLOR = 0x404040;
     private static final int DETAIL_LEFT = 8;
     private static final int COST_TOP = 59;
     private static final int COST_SPACING = 20;
@@ -263,7 +264,9 @@ public final class ItemsScreen extends GuiContainer {
         int form=bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0;
         String duration=effect.getPotion().isInstant() ? tr("instant") : net.minecraft.potion.Potion.getPotionDurationString(effect,1f);
         fontRenderer.drawString(tr("form_duration",tr(FORM_NAMES[form]),duration),30,30,0x49443d);
-        fontRenderer.drawString(tr("ingredients"),DETAIL_LEFT,47,0x404040);
+        GlStateManager.disableLighting();
+        fontRenderer.drawString(tr("ingredients"),DETAIL_LEFT,47,DETAIL_TEXT_COLOR);
+        GlStateManager.enableLighting();
         String shortage="";
         for (int i=0;i<costs().tagCount();i++) {
             NBTTagCompound c=costs().getCompoundTagAt(i);
@@ -274,11 +277,20 @@ public final class ItemsScreen extends GuiContainer {
             if (pos<0 || pos>=6) continue;
             int x=DETAIL_LEFT+1+COST_SPACING*pos;
             itemRender.renderItemAndEffectIntoGUI(item,x,COST_TOP+1);
-            itemRender.renderItemOverlayIntoGUI(fontRenderer,item,x,COST_TOP+1,String.valueOf(c.getInteger("need")));
+            String count=String.valueOf(c.getInteger("need"));
+            GlStateManager.disableLighting();
+            GlStateManager.disableDepth();
+            fontRenderer.drawStringWithShadow(count,x+15-fontRenderer.getStringWidth(count),COST_TOP+8,0xffffff);
+            GlStateManager.enableDepth();
+            GlStateManager.enableLighting();
         }
         int room=data().getInteger("room"), yield=data().getInteger("yield");
         if (shortage.isEmpty() && room<yield) shortage=tr("output_room",room,yield);
-        if (!shortage.isEmpty()) fontRenderer.drawString(fontRenderer.trimStringToWidth(shortage,160),DETAIL_LEFT,106,0x88201b);
+        if (!shortage.isEmpty()) {
+            GlStateManager.disableLighting();
+            fontRenderer.drawString(fontRenderer.trimStringToWidth(shortage,160),DETAIL_LEFT,106,DETAIL_TEXT_COLOR);
+            GlStateManager.enableLighting();
+        }
         if (stand.view()==View.RECIPES) fontRenderer.drawString(tr("yield",yield),DETAIL_LEFT,86,0x404040);
     }
 }
