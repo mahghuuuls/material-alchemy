@@ -305,6 +305,7 @@ public final class ItemsScreen extends GuiContainer {
         brew.displayString=tr(yield==1 ? "brew_one" : "brew_many",yield);
         back.visible=details() || (recipesList() && !directoryOpen());
         nextLevel.visible=details() && data().getBoolean("chooseLevel");
+        if (details()) positionLevelControl();
         more.visible=details() && costs().tagCount()>6;
         previous.visible=next.visible=list && pages()>1;
         previous.enabled=page()>0;
@@ -431,6 +432,21 @@ public final class ItemsScreen extends GuiContainer {
     private int firstCost() { return 6*Math.floorMod(costPage,Math.max(1,(costs().tagCount()+5)/6)); }
     private ItemStack ingredient(NBTTagCompound c) { return new ItemStack(Item.getByNameOrId(c.getString("item"))); }
 
+    private String headingLabel;
+    private float headingScale;
+
+    private void positionLevelControl() {
+        ItemStack bottle=new ItemStack(data().getCompoundTag("bottle"));
+        PotionEffect effect=PotionUtils.getEffectsFromStack(bottle).get(0);
+        String effectName=I18n.format(effect.getEffectName());
+        String potency=BottleDescription.potency(effect);
+        String heading=effectName+" "+potency;
+        int available=nextLevel.visible ? 117 : 138;
+        headingScale=Math.max(0.85F, Math.min(1.0F, available/(float)Math.max(1,fontRenderer.getStringWidth(heading))));
+        headingLabel=fit(effectName,(int)(available/headingScale)-fontRenderer.getStringWidth(" "+potency))+" "+potency;
+        nextLevel.x=guiLeft+Math.min(152,34+(int)Math.ceil(fontRenderer.getStringWidth(headingLabel)*headingScale));
+    }
+
     private void drawDetail() {
         ItemStack bottle=new ItemStack(data().getCompoundTag("bottle"));
         PotionEffect effect=PotionUtils.getEffectsFromStack(bottle).get(0);
@@ -443,16 +459,10 @@ public final class ItemsScreen extends GuiContainer {
             fontRenderer.drawString(label,left,5,0x554d44);
         }
         itemRender.renderItemAndEffectIntoGUI(bottle,8,21);
-        String potency=BottleDescription.potency(effect);
-        String heading=effectName+" "+potency;
-        int available=nextLevel.visible ? 117 : 138;
-        float scale=Math.max(0.85F, Math.min(1.0F, available/(float)Math.max(1,fontRenderer.getStringWidth(heading))));
-        String label=fit(effectName,(int)(available/scale)-fontRenderer.getStringWidth(" "+potency))+" "+potency;
         GlStateManager.pushMatrix();
-        nextLevel.x=guiLeft+Math.min(152,34+(int)Math.ceil(fontRenderer.getStringWidth(label)*scale));
         GlStateManager.translate(30,19,0);
-        GlStateManager.scale(scale,scale,1.0F);
-        fontRenderer.drawString(label,0,0,0x302720);
+        GlStateManager.scale(headingScale,headingScale,1.0F);
+        fontRenderer.drawString(headingLabel,0,0,0x302720);
         GlStateManager.popMatrix();
         int form=bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0;
         String duration=BottleDescription.duration(bottle,effect);
