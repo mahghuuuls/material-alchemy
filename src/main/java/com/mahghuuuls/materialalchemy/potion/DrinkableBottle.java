@@ -13,6 +13,9 @@ public final class DrinkableBottle {
     private DrinkableBottle() {}
 
     public static ItemStack make(Potion effect, int level, int ticks,int form) {
+        if (form==1 && !effect.isInstant() && ticks<=20)
+            throw new IllegalArgumentException("Timed splash direct hits require at least 21 ticks");
+        if (effect.isInstant()) ticks=1;
         ItemStack bottle = PotionUtils.addPotionToItemStack(new ItemStack(form==0 ? Items.POTIONITEM : form==1 ? Items.SPLASH_POTION : Items.LINGERING_POTION), PotionTypes.WATER);
         PotionUtils.appendEffects(bottle, Collections.singletonList(new PotionEffect(effect, ticks, level - 1)));
         List<PotionEffect> decoded = PotionUtils.getEffectsFromStack(bottle);

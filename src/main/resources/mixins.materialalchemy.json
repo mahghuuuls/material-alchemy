@@ -5,5 +5,6 @@
   "compatibilityLevel": "JAVA_8",
   "refmap": "mixins.materialalchemy.refmap.json",
   "mixins": ["BrewingStandTileMixin", "BrewingStandBlockMixin", "DrinkableNameMixin"],
+  "client": ["BottleTooltipMixin"],
   "injectors": {"defaultRequire": 1}
 }

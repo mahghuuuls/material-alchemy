@@ -8,6 +8,7 @@ import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
+import com.mahghuuuls.materialalchemy.potion.BottleDescription;
 import java.util.Locale;
 import java.util.Arrays;
 import java.io.IOException;
@@ -220,6 +221,14 @@ public final class ItemsScreen extends GuiContainer {
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
         }
+        if (details() && mx>=guiLeft+8 && mx<guiLeft+148 && my>=guiTop+17 && my<guiTop+45) {
+            ItemStack bottle=new ItemStack(data().getCompoundTag("bottle"));
+            PotionEffect effect=BottleDescription.markedEffect(bottle);
+            if (effect!=null) {
+                String hint=BottleDescription.hint(bottle,effect);
+                if (!hint.isEmpty()) drawHoveringText(hint,mx,my);
+            }
+        }
         if (details() && my>=guiTop+COST_TOP && my<guiTop+COST_TOP+18) {
             int offset=mx-guiLeft-DETAIL_LEFT;
             if (offset>=0 && offset/COST_SPACING<visibleCosts() && offset%COST_SPACING<18) {
@@ -305,8 +314,13 @@ public final class ItemsScreen extends GuiContainer {
         String potency=I18n.hasKey(levelKey) ? I18n.format(levelKey) : Integer.toString(level);
         fontRenderer.drawString(fontRenderer.trimStringToWidth(effectName,(nextLevel.visible ? 118 : 132)-fontRenderer.getStringWidth(potency))+" "+potency,30,19,0x302720);
         int form=bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0;
-        String duration=effect.getPotion().isInstant() ? tr("instant") : net.minecraft.potion.Potion.getPotionDurationString(effect,1f);
-        fontRenderer.drawString(tr("form_duration",tr(FORM_NAMES[form]),duration),30,30,0x49443d);
+        String duration=BottleDescription.duration(bottle,effect);
+        if (form==0 || effect.getPotion().isInstant()) {
+            fontRenderer.drawString(tr("form_duration",tr(FORM_NAMES[form]),duration),30,30,0x49443d);
+        } else {
+            fontRenderer.drawString(tr(FORM_NAMES[form]),30,28,0x49443d);
+            fontRenderer.drawString(duration,30,37,0x49443d);
+        }
         GlStateManager.disableLighting();
         fontRenderer.drawString(tr("ingredients"),DETAIL_LEFT,47,DETAIL_TEXT_COLOR);
         GlStateManager.enableLighting();
