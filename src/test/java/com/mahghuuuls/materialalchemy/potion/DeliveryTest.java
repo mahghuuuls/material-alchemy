@@ -37,7 +37,7 @@ class DeliveryTest {
 
     @Test void instantEffectsKeepTheirPotencyAndCarryNoTimedTier() {
         for(int form=0;form<3;form++){
-            PotionEffect effect=BottleDescription.markedEffect(DrinkableBottle.make(MobEffects.INSTANT_HEALTH,5,1,form));
+            PotionEffect effect=BottleDescription.markedEffect(DrinkableBottle.make(MobEffects.INSTANT_HEALTH,5,2400,form));
             assertTrue(effect.getPotion().isInstant());
             assertEquals(4,effect.getAmplifier());
             assertEquals(1,effect.getDuration());

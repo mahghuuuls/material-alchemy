@@ -309,9 +309,7 @@ public final class ItemsScreen extends GuiContainer {
             fontRenderer.drawString(fontRenderer.trimStringToWidth(formula,168-left),left,5,0x554d44);
         }
         itemRender.renderItemAndEffectIntoGUI(bottle,8,21);
-        int level=effect.getAmplifier()+1;
-        String levelKey="enchantment.level."+level;
-        String potency=I18n.hasKey(levelKey) ? I18n.format(levelKey) : Integer.toString(level);
+        String potency=BottleDescription.potency(effect);
         fontRenderer.drawString(fontRenderer.trimStringToWidth(effectName,(nextLevel.visible ? 118 : 132)-fontRenderer.getStringWidth(potency))+" "+potency,30,19,0x302720);
         int form=bottle.getItem()==Items.SPLASH_POTION ? 1 : bottle.getItem()==Items.LINGERING_POTION ? 2 : 0;
         String duration=BottleDescription.duration(bottle,effect);

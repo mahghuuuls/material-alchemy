@@ -16,7 +16,8 @@ import net.minecraft.tileentity.TileEntityChest;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.*;
 import net.minecraft.world.WorldServer;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraft.util.EnumHand;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
@@ -56,8 +57,17 @@ public final class DeliveryProbe {
         int firstTicks,nearTicks,firstAmp;
         float healing,nearHeal;
         double distance;
-        boolean direct;
+        boolean direct, launched;
         String key;
+    }
+    @SubscribeEvent public static void launch(EntityJoinWorldEvent e) {
+        if (trial==null || e.getWorld().isRemote || !(e.getEntity() instanceof EntityPotion)) return;
+        EntityPotion shot=(EntityPotion)e.getEntity();
+        if (shot.getThrower()!=trial.player) return;
+        trial.launched=true;
+        // Aim the actual player-thrown projectile back at a reproducible direct-hit target.
+        shot.setPosition(27.5,5.15,12.5);
+        shot.motionX=0.75;shot.motionY=0;shot.motionZ=0;
     }
     @SubscribeEvent public static void impact(ProjectileImpactEvent e) {
         if (trial==null || e.getEntity().world.isRemote || !(e.getEntity() instanceof EntityPotion)) return;
@@ -119,18 +129,15 @@ public final class DeliveryProbe {
                 t.neighbor.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(200);
                 t.neighbor.setHealth(10);world.spawnEntity(t.neighbor);trial=t;
                 log("PERSISTED "+t.key+" registryId="+Potion.getIdFromPotion(t.effect)+" tag="+stack.writeToNBT(new NBTTagCompound()));
-                if(t.form==0) stack.onItemUseFinish(world,player);
-                else {
-                    EntityPotion shot=new EntityPotion(world,27.5,4.85,12.5,stack);
-                    shot.setNoGravity(true);shot.motionX=0.75;world.spawnEntity(shot);
-                }
+                player.setHeldItem(EnumHand.MAIN_HAND,stack);
+                player.inventoryContainer.detectAndSendChanges();
                 return;
             }
             require(trial!=null,"no ongoing trial");
             Trial t=trial;
             if (a[0].equals("verify")) {
                 require(t.playerHits>0,"player received no application for "+t.key);
-                if(t.form!=0) require(t.direct,"projectile missed player");
+                if(t.form!=0) require(t.launched && t.direct,"player-thrown projectile missed direct target");
                 if(t.effect.isInstant()) {
                     float strength=t.form==2 ? 0.5f : 1f;
                     int per=(int)(strength*(4<<(t.level-1))+0.5);

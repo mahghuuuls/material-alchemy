@@ -15,13 +15,22 @@ public final class BottleDescription {
     public static PotionEffect markedEffect(ItemStack stack) {
         if (stack.getSubCompound("materialalchemy")==null) return null;
         List<PotionEffect> effects=PotionUtils.getEffectsFromStack(stack);
-        return effects.size()==1 ? effects.get(0) : null;
+        if (effects.size()!=1) return null;
+        PotionEffect effect=effects.get(0);
+        String identity=stack.getSubCompound("materialalchemy").getString("effect");
+        return identity.equals(effect.getPotion().getRegistryName().toString()) ? effect : null;
     }
 
     public static String name(ItemStack stack,PotionEffect effect) {
         String key=stack.getItem()==Items.SPLASH_POTION ? "splash_name"
                 : stack.getItem()==Items.LINGERING_POTION ? "lingering_name" : "potion_name";
         return I18n.translateToLocalFormatted("materialalchemy."+key,I18n.translateToLocal(effect.getEffectName()));
+    }
+
+    public static String potency(PotionEffect effect) {
+        int level=effect.getAmplifier()+1;
+        String key="enchantment.level."+level;
+        return I18n.canTranslate(key) ? I18n.translateToLocal(key) : Integer.toString(level);
     }
 
     public static String duration(ItemStack bottle,PotionEffect effect) {

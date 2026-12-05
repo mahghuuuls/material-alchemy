@@ -33,9 +33,14 @@ def seed(folder,profile):
                     'devtool client click slot 54 shift expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done',wait(5),
                     'devtool client close wait=done','deliverycheck store %d %s'%(slot,effect)]
             make['brew_'+key]=dict(commands=steps,result=True)
-            apply['use_'+key]=dict(commands=['gamerule naturalRegeneration false','gamemode survival @s',
+            reload_hover=['tp @s 14.5 6 12.5 0 90',
+                          {'command':'devtool client face block 14 4 12 up wait=done','delayTicks':25},
+                          'devtool client use wait=done',wait(10),
+                          'devtool client hover %d 62 ticks=14 screenshot=delivery-reloaded-%s park=true expect=net.minecraft.client.gui.inventory.GuiChest wait=done'%(88+18*slot,key),
+                          'devtool client close wait=done']
+            apply['use_'+key]=dict(commands=reload_hover+['gamerule naturalRegeneration false','gamemode survival @s',
                   'deliverycheck apply %d %s %d 5'%(slot,effect,formnum),
-                  {'command':'deliverycheck verify','delayTicks':51},
+                  {'command':'deliverycheck verify','delayTicks':65},
                   {'command':'deliverycheck after','delayTicks':8}],result=True)
     if profile=='vanilla':
         short=dict(formula,id='measurement:too_short',name='Too Short',effect='minecraft:speed',form='splash',duration={'ticks':20,'cost':{}})
