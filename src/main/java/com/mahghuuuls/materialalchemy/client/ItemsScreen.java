@@ -226,15 +226,26 @@ public final class ItemsScreen extends GuiContainer {
             lines.add(tr("brew_action",yield,bottle.getDisplayName()));
             return lines;
         }
+        List<String> onPage=new ArrayList<>();
         NBTTagList ingredients=costs();
         for (int i=0;i<ingredients.tagCount();i++) {
             NBTTagCompound cost=ingredients.getCompoundTagAt(i);
             int missing=deficit(cost);
             if (missing==0) continue;
             if (lines.isEmpty()) lines.add(tr("missing_ingredients"));
-            lines.add(tr("deficit",missing,ingredient(cost).getDisplayName()));
+            String entry=tr("deficit",missing,ingredient(cost).getDisplayName());
+            lines.add(entry);
+            if (i>=firstCost() && i<firstCost()+visibleCosts()) onPage.add(entry);
         }
         int room=data().getInteger("room");
+        // Leave room for wrapped item names on small displays.
+        if (lines.size()>Math.max(7,height/24)) {
+            lines.clear();
+            lines.add(tr("missing_ingredients"));
+            if (onPage.isEmpty()) lines.add(tr("page_stocked"));
+            else lines.addAll(onPage);
+            lines.add(tr("deficit_page",firstCost()/6+1,(ingredients.tagCount()+5)/6));
+        }
         if (room<yield) lines.add(tr("output_room",room,yield));
         return lines;
     }

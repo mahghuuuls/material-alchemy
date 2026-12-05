@@ -26,3 +26,5 @@ materialalchemy.missing=Missing %s %s
 materialalchemy.form_duration=%s · %s
 materialalchemy.missing_ingredients=Missing ingredients
 materialalchemy.deficit=%s × %s
+materialalchemy.page_stocked=This page is fully stocked.
+materialalchemy.deficit_page=Ingredient page %s/%s (use > for more)
