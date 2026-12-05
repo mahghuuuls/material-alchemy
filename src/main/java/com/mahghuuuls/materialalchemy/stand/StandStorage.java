@@ -1,5 +1,6 @@
 package com.mahghuuuls.materialalchemy.stand;
 
+import com.mahghuuuls.materialalchemy.StandLayout;
 import net.minecraft.item.ItemStack;
 import net.minecraft.inventory.ItemStackHelper;
 import net.minecraft.nbt.NBTTagCompound;
@@ -9,16 +10,17 @@ import net.minecraftforge.common.util.Constants;
 
 /** Reads a complete inventory into new storage before the tile changes any live slot. */
 public final class StandStorage {
-    public static final int INPUTS = 54;
-    public static final int SLOTS = INPUTS + 9;
+    public static final int INPUTS = StandLayout.INPUTS;
+    public static final int SLOTS = INPUTS + StandLayout.OUTPUTS;
     public static final String FORMAT = "MaterialAlchemyVersion";
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
 
     private StandStorage() {}
 
     public static NonNullList<ItemStack> read(NBTTagCompound source) {
         boolean migrated = source.hasKey(FORMAT);
-        if (migrated && (!source.hasKey(FORMAT, Constants.NBT.TAG_INT) || source.getInteger(FORMAT) != VERSION)) {
+        int version = source.getInteger(FORMAT);
+        if (migrated && (!source.hasKey(FORMAT, Constants.NBT.TAG_INT) || (version != 1 && version != VERSION))) {
             throw new IllegalArgumentException("Unsupported Material Alchemy inventory version");
         }
         NonNullList<ItemStack> decoded = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
@@ -32,7 +34,7 @@ public final class StandStorage {
         if (entries.tagCount() > 0 && entries.getTagType() != Constants.NBT.TAG_COMPOUND) {
             throw new IllegalArgumentException("Malformed Items entry type");
         }
-        int limit = migrated ? SLOTS : 5;
+        int limit = !migrated ? 5 : version == 1 ? INPUTS + 9 : SLOTS;
         for (int i = 0; i < entries.tagCount(); ++i) {
             NBTTagCompound entry = entries.getCompoundTagAt(i);
             if (!entry.hasKey("Slot", Constants.NBT.TAG_BYTE)) {

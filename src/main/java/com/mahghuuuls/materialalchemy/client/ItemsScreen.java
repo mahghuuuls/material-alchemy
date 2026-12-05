@@ -58,12 +58,28 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.OUTPUT, new ItemStack(Blocks.HOPPER)));
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
         brew = addButton(new GuiButton(20,guiLeft+94,guiTop+99,74,20,""));
-        back = addButton(new GuiButton(ItemsContainer.BACK,guiLeft+128,guiTop+3,40,15,tr("back")));
+        back = addButton(new BackArrow(guiLeft+154, guiTop+3));
         previous = addButton(new GuiButton(ItemsContainer.PREVIOUS,guiLeft+122,guiTop+103,21,16,"<"));
         next = addButton(new GuiButton(ItemsContainer.NEXT,guiLeft+147,guiTop+103,21,16,">"));
-        more = addButton(new GuiButton(21,guiLeft+148,guiTop+52,20,14,">"));
+        more = addButton(new GuiButton(21,guiLeft+148,guiTop+41,20,14,">"));
         for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,8,23+24*n,20,20));
         for (int n=0;n<rows.length;n++) rows[n]=addButton(new Entry(30+n,33,25+19*n,135,18));
+    }
+
+    private static final class BackArrow extends GuiButton {
+        BackArrow(int x, int y) { super(ItemsContainer.BACK,x,y,14,12,tr("back")); }
+
+        @Override public void drawButton(Minecraft client,int mx,int my,float ticks) {
+            if (!visible) return;
+            hovered = mx >= x && mx < x+width && my >= y && my < y+height;
+            drawRect(x,y,x+width,y+height,0xff797979);
+            drawRect(x,y,x+width-1,y+height-1,0xfff1f1f1);
+            drawRect(x+1,y+1,x+width-1,y+height-1,hovered ? 0xffdfdfdf : 0xffc6c6c6);
+            for (int row=0; row<6; row++) {
+                int left=x+7-Math.min(row,5-row);
+                drawRect(left,y+3+row,left+2,y+4+row,hovered ? 0xff59436e : 0xff484848);
+            }
+        }
     }
 
     private final class Entry extends GuiButton {
@@ -168,11 +184,11 @@ public final class ItemsScreen extends GuiContainer {
         super.drawScreen(mx,my,ticks);
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
-            if (b instanceof Tab) drawHoveringText(b.displayString,mx,my);
+            if (b instanceof Tab || b==back) drawHoveringText(b.displayString,mx,my);
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) drawHoveringText(choices().getCompoundTagAt(b.id-30).getString("name"),mx,my);
         }
-        if (details() && mx>=guiLeft+8 && mx<guiLeft+152 && my>=guiTop+66 && my<guiTop+86) {
+        if (details() && mx>=guiLeft+8 && mx<guiLeft+152 && my>=guiTop+57 && my<guiTop+77) {
             int n=(mx-guiLeft-8)/24 + firstCost();
             if (n<costs().tagCount()) {
                 NBTTagCompound c=costs().getCompoundTagAt(n);
@@ -185,11 +201,10 @@ public final class ItemsScreen extends GuiContainer {
         GlStateManager.color(1,1,1,1);
         mc.getTextureManager().bindTexture(PANEL);
         drawTexturedModalRect(guiLeft,guiTop,0,0,BODY_WIDTH,125);
-        if (stand.view()!=View.ITEMS) {
+        if (stand.view()!=View.ITEMS && stand.view()!=View.OUTPUT) {
             drawRect(guiLeft+6,guiTop+16,guiLeft+170,guiTop+125,0xffc6c6c6);
             GlStateManager.color(1,1,1,1);
         }
-        if (stand.view()==View.OUTPUT) drawTexturedModalRect(guiLeft+7,guiTop+22,7,17,162,18);
         drawTexturedModalRect(guiLeft,guiTop+125,0,126,BODY_WIDTH,96);
     }
     @Override protected void drawGuiContainerForegroundLayer(int x,int y) {
@@ -221,7 +236,6 @@ public final class ItemsScreen extends GuiContainer {
         fontRenderer.drawString(tr("fixed_level",effect.getAmplifier()+1),30,32,0x49443d);
         String duration=effect.getPotion().isInstant()?tr("instant"):tr("duration",net.minecraft.potion.Potion.getPotionDurationString(effect,1f));
         fontRenderer.drawString(duration,8,45,0x49443d);
-        fontRenderer.drawString(tr("batch_cost"),8,56,0x404040);
         String shortage="";
         for (int i=0;i<costs().tagCount();i++) {
             NBTTagCompound c=costs().getCompoundTagAt(i);
@@ -231,8 +245,8 @@ public final class ItemsScreen extends GuiContainer {
             int pos=i-firstCost();
             if (pos<0 || pos>=6) continue;
             int x=8+24*pos;
-            itemRender.renderItemAndEffectIntoGUI(item,x,67);
-            itemRender.renderItemOverlayIntoGUI(fontRenderer,item,x,67,String.valueOf(c.getInteger("need")));
+            itemRender.renderItemAndEffectIntoGUI(item,x,58);
+            itemRender.renderItemOverlayIntoGUI(fontRenderer,item,x,58,String.valueOf(c.getInteger("need")));
         }
         int room=data().getInteger("room"), yield=data().getInteger("yield");
         if (shortage.isEmpty() && room<yield) shortage=tr("output_room",room,yield);

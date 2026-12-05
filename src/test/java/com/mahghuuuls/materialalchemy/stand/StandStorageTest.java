@@ -47,6 +47,21 @@ class StandStorageTest {
     }
 
     @Test
+    void oldOutputKeepsItsIndexAndLastNewOutputSurvivesReload() {
+        NBTTagCompound old = occupied();
+        old.setInteger(StandStorage.FORMAT,1);
+        old.getTagList("Items",10).getCompoundTagAt(0).setByte("Slot",(byte)62);
+        NonNullList<ItemStack> slots = StandStorage.read(old);
+        assertEquals(108,slots.size());
+        assertEquals("Preserved powder",slots.get(62).getDisplayName());
+        slots.set(107,new ItemStack(Items.GLASS_BOTTLE,4));
+        StandStorage.write(old,slots);
+        assertEquals(2,old.getInteger(StandStorage.FORMAT));
+        assertEquals(4,StandStorage.read(old).get(107).getCount());
+        assertEquals(6,StandStorage.read(old).get(62).getCount());
+    }
+
+    @Test
     void invalidAndFutureSavesStayIntact() {
         NBTTagCompound tile = occupied();
         NBTTagList items = tile.getTagList("Items", 10);
@@ -59,8 +74,8 @@ class StandStorageTest {
     @Test
     void otherwiseValidFutureVersionIsRejected() {
         NBTTagCompound tile = occupied();
-        tile.setInteger(StandStorage.FORMAT, 2);
+        tile.setInteger(StandStorage.FORMAT, 3);
         assertThrows(IllegalArgumentException.class, () -> StandStorage.read(tile));
-        assertEquals(2, tile.getInteger(StandStorage.FORMAT));
+        assertEquals(3, tile.getInteger(StandStorage.FORMAT));
     }
 }

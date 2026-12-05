@@ -1,5 +1,6 @@
 package com.mahghuuuls.materialalchemy.container;
 
+import com.mahghuuuls.materialalchemy.StandLayout;
 import com.mahghuuuls.materialalchemy.stand.StandStorage;
 import com.mahghuuuls.materialalchemy.catalog.*;
 import com.mahghuuuls.materialalchemy.brewing.BatchQuote;
@@ -166,8 +167,8 @@ public final class ItemsContainer extends Container {
                 @Override public boolean isItemValid(ItemStack stack) { return view == View.ITEMS; }
             });
         }
-        for (int i = 0; i < 9; ++i) {
-            addSlotToContainer(new Slot(stand,StandStorage.INPUTS+i,8+18*i,23) {
+        for (int i = 0; i < StandLayout.OUTPUTS; ++i) {
+            addSlotToContainer(new Slot(stand, StandLayout.INPUTS+i, 8+18*(i%StandLayout.COLUMNS), 18+18*(i/StandLayout.COLUMNS)) {
                 @Override public boolean isEnabled() { return view == View.OUTPUT; }
                 @Override public boolean canTakeStack(EntityPlayer player) { return view == View.OUTPUT; }
                 @Override public boolean isItemValid(ItemStack stack) { return false; }

@@ -6,7 +6,6 @@ materialalchemy.brew_action=Brew %s
 materialalchemy.drinkable=Drinkable
 materialalchemy.instant=Instant
 materialalchemy.batch_summary=Level %s · %s · %s bottles
-materialalchemy.batch_cost=Cost from Items
 materialalchemy.counts=Have / Need
 materialalchemy.output=Output
 materialalchemy.output_room=Output fits %s of %s

@@ -86,7 +86,7 @@
       "devtool client pointer park wait=done",
       "devtool screenshot party-preview 4 hide=chat,toasts",
       "devtool await screenshot party-preview",
-      "devtool client hover 74 84 ticks=12 screenshot=party-cost-tooltip park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client hover 74 75 ticks=12 screenshot=party-cost-tooltip park=true expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       "devtool client click button 20 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
       {
         "command": "devtool client screen wait=done",
@@ -252,7 +252,7 @@
           "commands.setblock.noChange"
         ]
       },
-      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:1,Items:[{Slot:9b,id:\"minecraft:sugar\",Count:2b,Damage:0s},{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s},{Slot:54b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:55b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:56b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:57b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:58b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:59b,id:\"minecraft:potion\",Count:1b,Damage:0s},{Slot:60b,id:\"minecraft:potion\",Count:1b,Damage:0s}]}",
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:2,Items:[{Slot:9b,id:\"minecraft:sugar\",Count:2b,Damage:0s},{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s},{Slot:54b,id:potion,Count:1b},{Slot:55b,id:potion,Count:1b},{Slot:56b,id:potion,Count:1b},{Slot:57b,id:potion,Count:1b},{Slot:58b,id:potion,Count:1b},{Slot:59b,id:potion,Count:1b},{Slot:60b,id:potion,Count:1b},{Slot:61b,id:potion,Count:1b},{Slot:62b,id:potion,Count:1b},{Slot:63b,id:potion,Count:1b},{Slot:64b,id:potion,Count:1b},{Slot:65b,id:potion,Count:1b},{Slot:66b,id:potion,Count:1b},{Slot:67b,id:potion,Count:1b},{Slot:68b,id:potion,Count:1b},{Slot:69b,id:potion,Count:1b},{Slot:70b,id:potion,Count:1b},{Slot:71b,id:potion,Count:1b},{Slot:72b,id:potion,Count:1b},{Slot:73b,id:potion,Count:1b},{Slot:74b,id:potion,Count:1b},{Slot:75b,id:potion,Count:1b},{Slot:76b,id:potion,Count:1b},{Slot:77b,id:potion,Count:1b},{Slot:78b,id:potion,Count:1b},{Slot:79b,id:potion,Count:1b},{Slot:80b,id:potion,Count:1b},{Slot:81b,id:potion,Count:1b},{Slot:82b,id:potion,Count:1b},{Slot:83b,id:potion,Count:1b},{Slot:84b,id:potion,Count:1b},{Slot:85b,id:potion,Count:1b},{Slot:86b,id:potion,Count:1b},{Slot:87b,id:potion,Count:1b},{Slot:88b,id:potion,Count:1b},{Slot:89b,id:potion,Count:1b},{Slot:90b,id:potion,Count:1b},{Slot:91b,id:potion,Count:1b},{Slot:92b,id:potion,Count:1b},{Slot:93b,id:potion,Count:1b},{Slot:94b,id:potion,Count:1b},{Slot:95b,id:potion,Count:1b},{Slot:96b,id:potion,Count:1b},{Slot:97b,id:potion,Count:1b},{Slot:98b,id:potion,Count:1b},{Slot:99b,id:potion,Count:1b},{Slot:100b,id:potion,Count:1b},{Slot:101b,id:potion,Count:1b},{Slot:102b,id:potion,Count:1b},{Slot:103b,id:potion,Count:1b},{Slot:104b,id:potion,Count:1b},{Slot:105b,id:potion,Count:1b}]}",
       "tp @s 10.5 6 12.5 0 90",
       {
         "command": "devtool client face block 10 4 12 up wait=done",
@@ -297,6 +297,62 @@
       "devtool client pointer park wait=done",
       "devtool screenshot party-recipes-space 4 hide=chat,toasts",
       "devtool await screenshot party-recipes-space",
+      "devtool client close wait=done"
+    ],
+    "result": true
+  },
+  "grid_last_slot": {
+    "commands": [
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:2,Items:[{Slot:9b,id:\"minecraft:sugar\",Count:2b,Damage:0s},{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:redstone\",Count:1b,Damage:0s},{Slot:2b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s},{Slot:54b,id:potion,Count:1b},{Slot:55b,id:potion,Count:1b},{Slot:56b,id:potion,Count:1b},{Slot:57b,id:potion,Count:1b},{Slot:58b,id:potion,Count:1b},{Slot:59b,id:potion,Count:1b},{Slot:60b,id:potion,Count:1b},{Slot:61b,id:potion,Count:1b},{Slot:62b,id:potion,Count:1b},{Slot:63b,id:potion,Count:1b},{Slot:64b,id:potion,Count:1b},{Slot:65b,id:potion,Count:1b},{Slot:66b,id:potion,Count:1b},{Slot:67b,id:potion,Count:1b},{Slot:68b,id:potion,Count:1b},{Slot:69b,id:potion,Count:1b},{Slot:70b,id:potion,Count:1b},{Slot:71b,id:potion,Count:1b},{Slot:72b,id:potion,Count:1b},{Slot:73b,id:potion,Count:1b},{Slot:74b,id:potion,Count:1b},{Slot:75b,id:potion,Count:1b},{Slot:76b,id:potion,Count:1b},{Slot:77b,id:potion,Count:1b},{Slot:78b,id:potion,Count:1b},{Slot:79b,id:potion,Count:1b},{Slot:80b,id:potion,Count:1b},{Slot:81b,id:potion,Count:1b},{Slot:82b,id:potion,Count:1b},{Slot:83b,id:potion,Count:1b},{Slot:84b,id:potion,Count:1b},{Slot:85b,id:potion,Count:1b},{Slot:86b,id:potion,Count:1b},{Slot:87b,id:potion,Count:1b},{Slot:88b,id:potion,Count:1b},{Slot:89b,id:potion,Count:1b},{Slot:90b,id:potion,Count:1b},{Slot:91b,id:potion,Count:1b},{Slot:92b,id:potion,Count:1b},{Slot:93b,id:potion,Count:1b},{Slot:94b,id:potion,Count:1b},{Slot:95b,id:potion,Count:1b},{Slot:96b,id:potion,Count:1b},{Slot:97b,id:potion,Count:1b},{Slot:98b,id:potion,Count:1b},{Slot:99b,id:potion,Count:1b},{Slot:100b,id:potion,Count:1b},{Slot:101b,id:potion,Count:1b},{Slot:102b,id:potion,Count:1b},{Slot:103b,id:potion,Count:1b},{Slot:104b,id:potion,Count:1b}]}",
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 5
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 8
+      },
+      "devtool client click button 30 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 20 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client click button 2 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:107b,Count:1b,tag:{CustomPotionEffects:[{Id:12b,Duration:3600}]}}]}",
+      "devtool client click slot 107 shift expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 10
+      },
+      "devtool client pointer park wait=done",
+      "devtool screenshot party-six-rows 4 hide=chat,toasts",
+      "devtool await screenshot party-six-rows",
       "devtool client close wait=done"
     ],
     "result": true

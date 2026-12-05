@@ -33,7 +33,7 @@ for phase in ('after','reload'):
     post=read_region(root/(case+'-'+phase+'.mca'))
     for x in [0,4]:
         t=f.at(post,x,4,0)
-        assert t['MaterialAlchemyVersion']==1 and t['Fuel']==0 and t['BrewTime']==0, (phase,x,t)
+        assert t['MaterialAlchemyVersion']==2 and t['Fuel']==0 and t['BrewTime']==0, (phase,x,t)
         old=f.at(before,x,4,0)
         assert t['id']==old['id'] and stacks(t)==stacks(old), (phase,x,t)
     assert not f.at(post,0,3,0)['Items'],phase

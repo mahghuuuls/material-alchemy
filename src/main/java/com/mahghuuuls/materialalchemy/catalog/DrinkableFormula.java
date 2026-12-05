@@ -1,5 +1,6 @@
 package com.mahghuuuls.materialalchemy.catalog;
 
+import com.mahghuuuls.materialalchemy.StandLayout;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mahghuuuls.materialalchemy.potion.DrinkableBottle;
@@ -35,14 +36,14 @@ public final class DrinkableFormula {
         if (level > 128) throw new IllegalArgumentException("Unrepresentable potency " + level);
         result = DrinkableBottle.make(effect, level, positive(duration.get("ticks")));
         yield = positive(json.get("yield"));
-        if ((long)yield > 9L * Math.min(64, result.getMaxStackSize())) throw new IllegalArgumentException("Yield exceeds nine empty output slots");
+        if ((long)yield > (long) StandLayout.OUTPUTS * Math.min(64, result.getMaxStackSize())) throw new IllegalArgumentException("Yield exceeds " + StandLayout.OUTPUTS + " empty output slots");
         Map<Item,Integer> bill = new LinkedHashMap<>();
         addCost(bill, json.getAsJsonObject("baseCost"));
         addCost(bill, json.getAsJsonObject("formCost"));
         addCost(bill, potency.getAsJsonObject("cost"));
         addCost(bill, duration.getAsJsonObject("cost"));
         bill.merge(Items.GLASS_BOTTLE, yield, Math::addExact);
-        if (bill.size() > 54) throw new IllegalArgumentException("More ingredient types than input slots");
+        if (bill.size() > StandLayout.INPUTS) throw new IllegalArgumentException("More ingredient types than input slots");
         cost = Collections.unmodifiableMap(bill);
     }
 

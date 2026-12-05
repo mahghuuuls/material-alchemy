@@ -22,8 +22,16 @@ class BatchQuoteTest {
         return new JsonParser().parse(new String(json, StandardCharsets.UTF_8)).getAsJsonObject();
     }
 
+    @Test void emptyOutputCapacityUsesAllSixRows() throws Exception {
+        JsonObject json = fixture();
+        json.addProperty("yield",54);
+        assertEquals(54,new DrinkableFormula(json).yield);
+        json.addProperty("yield",55);
+        assertThrows(IllegalArgumentException.class,() -> new DrinkableFormula(json));
+    }
+
     private NonNullList<ItemStack> stocked() {
-        NonNullList<ItemStack> slots = NonNullList.withSize(63,ItemStack.EMPTY);
+        NonNullList<ItemStack> slots = NonNullList.withSize(108,ItemStack.EMPTY);
         slots.set(0,new ItemStack(Items.MAGMA_CREAM));
         slots.set(1,new ItemStack(Items.REDSTONE));
         slots.set(2,new ItemStack(Items.GLASS_BOTTLE,3));
@@ -50,12 +58,12 @@ class BatchQuoteTest {
             assertTrue(stock.get(54).isEmpty());
         }
         NonNullList<ItemStack> stock = stocked();
-        for (int i=54;i<61;i++) stock.set(i,new ItemStack(Items.POTIONITEM));
+        for (int i=54;i<106;i++) stock.set(i,new ItemStack(Items.POTIONITEM));
         BatchQuote quote = new BatchQuote(f,stock,54);
         assertEquals(2,quote.outputRoom);
         assertFalse(quote.canBrew(f));
         assertEquals(3,stock.get(2).getCount());
-        assertTrue(stock.get(62).isEmpty());
+        assertTrue(stock.get(107).isEmpty());
     }
 
     @Test void repeatedCostsAggregateAcrossComponents() throws Exception {

@@ -63,7 +63,7 @@ public final class MigrationProbe {
         Field slots = ReflectionHelper.findField(TileEntityBrewingStand.class, "brewingItemStacks", "field_145945_j");
         require(((List<?>)slots.get(stand)).size() == 5, "stand activated before hopper");
         require(!TileEntityHopper.pullItems(hopper), "hopper extracted stock");
-        require(((List<?>)slots.get(stand)).size() == 63, "hopper did not activate migration");
+        require(((List<?>)slots.get(stand)).size() == 108, "hopper did not activate migration");
         require(stand.getStackInSlot(3).getCount() == 9 && hopper.isEmpty(), "stock changed");
         System.out.println("ALCHEMY_PROBE hopper-first PASS " + stand.getClass().getName());
 
