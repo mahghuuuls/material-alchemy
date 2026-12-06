@@ -118,7 +118,7 @@ public final class ItemsScreen extends GuiContainer {
         previous = addButton(new PageArrow(ItemsContainer.PREVIOUS,guiLeft+32,guiTop+105,-1));
         next = addButton(new PageArrow(ItemsContainer.NEXT,guiLeft+152,guiTop+105,1));
         more = addButton(new PageArrow(21,guiLeft+151,guiTop+62,1));
-        for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,98+24*n,2,20,20));
+        for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,110+20*n,5,16,16));
         for (int n=0;n<rows.length;n++) {
             rows[n]=addButton(new Entry(30+n,8,25+19*n,160,18));
             lower[n]=addButton(new PageArrow(50+2*n,0,0,-1));
@@ -179,7 +179,15 @@ public final class ItemsScreen extends GuiContainer {
             ItemStack icon=directoryOpen() && !filter ? entry(id-30).icon : filter ? new ItemStack(FORM_ITEMS[id-ItemsContainer.FORM_FIRST])
                     : new ItemStack(choices().getCompoundTagAt(id-30).getCompoundTag("bottle"));
             RenderHelper.enableGUIStandardItemLighting();
-            itemRender.renderItemAndEffectIntoGUI(icon,x+2,y+(height-16)/2);
+            if (filter) {
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(x+2,y+2,0);
+                GlStateManager.scale(0.75F,0.75F,1);
+                itemRender.renderItemAndEffectIntoGUI(icon,0,0);
+                GlStateManager.popMatrix();
+            } else {
+                itemRender.renderItemAndEffectIntoGUI(icon,x+2,y+(height-16)/2);
+            }
             RenderHelper.disableStandardItemLighting();
             if (!filter) {
                 String name=rowName(id-30);
