@@ -43,7 +43,7 @@ def walkthrough(extended=False):
     if extended:
         steps=click(3)+search('flight')+photo('extension-search')+click(30)+click(30)+photo('extension-recipe')+click(0)+click(30)+click(20)+click(2)+photo('extension-output')
     else:
-        steps=click(0)+photo('brew-list')+click(11)+photo('brew-splash')+click(10)+click(51)*4+click(30)+photo('brew-level-v')+['devtool client hover 175 102 ticks=12 screenshot=level-v-bill park=true'+screen]
+        steps=click(0)+photo('brew-list')+click(11)+photo('brew-splash')+click(10)+click(51)*4+click(50)+click(51)+['devtool client hover 110 42 ticks=12 screenshot=list-bill park=true'+screen]+click(30)+photo('brew-level-v')+['devtool client hover 175 102 ticks=12 screenshot=level-v-bill park=true'+screen]
         steps+=click(3)+photo('recipes-list')+search('fire')+photo('recipes-search')+click(30)+photo('recipes-forms')+click(30)+photo('recipes-missing')
         steps+=click(13)+click(31)+photo('recipes-level-v')
         steps+=click(0)+click(30)+click(20)+click(2)+photo('collected-batch')

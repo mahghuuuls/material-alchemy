@@ -50,16 +50,19 @@ class FormulaCatalogTest {
         write(root.resolve("tiers.json"),"{\"duration\":{\"quick\":{\"ticks\":80,\"cost\":{\"minecraft:sugar\":1}},\"long\":{\"ticks\":400,\"cost\":{\"minecraft:redstone\":9}},\"unused\":false}}");
         assertEquals(Collections.singletonList("test:tiers"),load());
         FormulaOptions group=FormulaCatalog.current().get(0);
-        DrinkableFormula selected=group.adjacentLevel(group.first(),true);
+        DrinkableFormula selected=group.browseLevels(null).lastEntry().getValue();
         assertEquals(Integer.valueOf(5),selected.cost.get(Items.COAL));
         assertFalse(selected.cost.containsKey(Items.REDSTONE));
         assertEquals(Integer.valueOf(3),selected.cost.get(Items.GLASS_BOTTLE));
         assertEquals(1,PotionUtils.getEffectsFromStack(selected.bottle()).get(0).getAmplifier());
         assertEquals(400,PotionUtils.getEffectsFromStack(selected.bottle()).get(0).getDuration());
         assertEquals(400,PotionUtils.getEffectsFromStack(group.first().bottle()).get(0).getDuration());
-        assertNull(group.adjacentLevel(selected,true));
-        assertNull(group.adjacentLevel(group.first(),false));
-        assertSame(group.first(),group.adjacentLevel(selected,false));
+        Map<net.minecraft.item.Item,Integer> stock=new HashMap<>(group.first().cost);
+        assertEquals(Collections.singleton(1),group.browseLevels(stock).keySet());
+        stock.put(Items.COAL,5);
+        assertEquals(Arrays.asList(1,2),new ArrayList<>(group.browseLevels(stock).keySet()));
+        stock.put(Items.GLASS_BOTTLE,2);
+        assertTrue(group.browseLevels(stock).isEmpty());
         JsonObject multiple=local("multiple");
         multiple.add("duration",new JsonParser().parse("[\"quick\",\"long\"]"));
         file("multiple",multiple);
@@ -74,9 +77,8 @@ class FormulaCatalogTest {
         file("levels",f);
         load();
         FormulaOptions group=FormulaCatalog.current().get(0);
-        assertSame(group.tiers.get("low"),group.adjacentLevel(group.first(),false));
-        assertSame(group.first(),group.adjacentLevel(group.tiers.get("alt"),true));
-        assertNull(group.adjacentLevel(group.tiers.get("alt"),false));
+        assertEquals(Arrays.asList(1,4),new ArrayList<>(group.browseLevels(null).keySet()));
+        assertSame(group.tiers.get("low"),group.browseLevels(null).firstEntry().getValue());
     }
 
     @Test void duplicateIdentityIsAmbiguousEvenIfOneDefinitionIsBroken() throws Exception {

@@ -32,12 +32,6 @@ public final class FormulaOptions {
         for (DrinkableFormula formula : resolved.values()) levelOrder.putIfAbsent(formula.level,formula);
     }
 
-    public DrinkableFormula adjacentLevel(DrinkableFormula current, boolean higher) {
-        Map.Entry<Integer,DrinkableFormula> target = higher
-                ? levelOrder.higherEntry(current.level) : levelOrder.lowerEntry(current.level);
-        return target == null ? null : target.getValue();
-    }
-
     public DrinkableFormula first() { return tiers.values().iterator().next(); }
 
     /** A null stock lookup is the unfiltered Recipes view. Keep the first payable base for each level. */
