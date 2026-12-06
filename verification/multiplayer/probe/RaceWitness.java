@@ -54,7 +54,7 @@ public final class RaceWitness {
             return false;
         }
         if (container != player.openContainer || player.dimension != 0 ||
-                container.getSlot(0).inventory != player.world.getTileEntity(STAND)) return false;
+                ((net.minecraft.inventory.Container)container).getSlot(0).inventory != player.world.getTileEntity(STAND)) return false;
         System.out.println("RACE arrival player=" + player.getName() + " uuid=" + player.getUniqueID()
                 + " window=" + msg.window + " ticket=" + msg.ticket);
         if (first == null) {
