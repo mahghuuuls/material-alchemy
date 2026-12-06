@@ -181,7 +181,9 @@ public final class ItemsScreen extends GuiContainer {
             RenderHelper.enableGUIStandardItemLighting();
             if (filter) {
                 GlStateManager.pushMatrix();
-                GlStateManager.translate(x+2,y+2,0);
+                // Center the visible bottle artwork inside the frame. Lingering bottles have more transparent space above them.
+                float topInset = icon.getItem()==Items.LINGERING_POTION ? 0.75F : 1.75F;
+                GlStateManager.translate(x+1.5F,y+topInset,0);
                 GlStateManager.scale(0.75F,0.75F,1);
                 itemRender.renderItemAndEffectIntoGUI(icon,0,0);
                 GlStateManager.popMatrix();
@@ -466,7 +468,6 @@ public final class ItemsScreen extends GuiContainer {
         if (!current()) return;
         if (details()) { drawDetail(); return; }
         if (stand.view()!=View.BREW && stand.view()!=View.RECIPES) return;
-        if (stand.view()==View.BREW) fontRenderer.drawString(tr(FORM_NAMES[data().getInteger("form")]),8,15,0x404040);
         if (pages()>1) {
             String label=tr("page",page()+1,pages());
             fontRenderer.drawString(label,99-fontRenderer.getStringWidth(label)/2,108,0x49443d);
