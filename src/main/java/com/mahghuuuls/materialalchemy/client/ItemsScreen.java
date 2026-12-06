@@ -92,6 +92,7 @@ public final class ItemsScreen extends GuiContainer {
     private final BrewCostTooltip brewCosts = new BrewCostTooltip();
     private net.minecraft.nbt.NBTTagCompound data() { return stand.preview; }
     private static final int BODY_WIDTH = 176;
+    private static final int SELECTOR_MARGIN = 5;
 
     ItemsScreen(ItemsContainer container) {
         super(container);
@@ -118,7 +119,7 @@ public final class ItemsScreen extends GuiContainer {
         previous = addButton(new PageArrow(ItemsContainer.PREVIOUS,guiLeft+32,guiTop+105,-1));
         next = addButton(new PageArrow(ItemsContainer.NEXT,guiLeft+152,guiTop+105,1));
         more = addButton(new PageArrow(21,guiLeft+151,guiTop+62,1));
-        for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,110+20*n,5,16,16));
+        for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,BODY_WIDTH-SELECTOR_MARGIN-16-20*(forms.length-1-n),5,16,16));
         for (int n=0;n<rows.length;n++) {
             rows[n]=addButton(new Entry(30+n,8,25+19*n,160,18));
             lower[n]=addButton(new PageArrow(50+2*n,0,0,-1));
@@ -329,10 +330,10 @@ public final class ItemsScreen extends GuiContainer {
             higher[i].enabled=row.getBoolean("higher");
             if (formula) {
                 String rank=rankText(new ItemStack(row.getCompoundTag("bottle")));
-                higher[i].x=guiLeft+154;
+                higher[i].x=guiLeft+BODY_WIDTH-SELECTOR_MARGIN-higher[i].width;
                 lower[i].x=higher[i].x-14-Math.max(16,fontRenderer.getStringWidth(rank)+4);
                 lower[i].y=higher[i].y=rows[i].y+3;
-                rows[i].width=lower[i].x-rows[i].x-2;
+                rows[i].width=lower[i].x-rows[i].x-SELECTOR_MARGIN;
             }
         }
         brew.visible=details() && stand.view()==View.BREW;
