@@ -1,0 +1,35 @@
+allprojects {
+    afterEvaluate {
+        def main=sourceSets.main
+        def compile=tasks.register('compilePartnersProbe', JavaCompile) {
+            dependsOn tasks.named('classes')
+            source fileTree('verification/partners/probe')
+            classpath=main.compileClasspath+main.output
+            destinationDirectory=layout.buildDirectory.dir('partners-probe/classes')
+            sourceCompatibility='1.8'
+            targetCompatibility='1.8'
+            javaCompiler=tasks.named('compileJava').get().javaCompiler
+        }
+        def jar=tasks.register('partnersProbeJar',Jar) {
+            dependsOn compile
+            from compile.map { it.destinationDirectory }
+            destinationDirectory=layout.buildDirectory.dir('partners-probe')
+            archiveFileName='partners-probe-dev.jar'
+        }
+        def template=tasks.named('reobfJar').get()
+        tasks.register('partnersProbeRelease',template.class.superclass) {
+            dependsOn jar,template
+            inputJar.set(jar.flatMap { it.archiveFile })
+            srg.set(template.srg)
+            exceptorCfg.set(template.exceptorCfg)
+            fieldCsv.set(template.fieldCsv)
+            methodCsv.set(template.methodCsv)
+            mcVersion.set(template.mcVersion)
+            recompMcJar.set(template.recompMcJar)
+            referenceClasspath.from(template.referenceClasspath)
+            destinationDirectory=layout.buildDirectory.dir('partners-probe')
+            archiveFileName='partners-probe.jar'
+        }
+    }
+}
+
