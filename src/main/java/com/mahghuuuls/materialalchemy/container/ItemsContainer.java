@@ -21,6 +21,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntityBrewingStand;
 
 public final class ItemsContainer extends Container {
+    private static final org.apache.logging.log4j.Logger LOG = org.apache.logging.log4j.LogManager.getLogger("materialalchemy.brewing");
+
     public enum View { BREW, ITEMS, OUTPUT, RECIPES }
 
     private final TileEntityBrewingStand stand;
@@ -164,6 +166,11 @@ public final class ItemsContainer extends Container {
             data.setBoolean("ready",quote.canBrew(formula));
             data.setTag("costs",costRows(formula,quote.available));
         }
+        if (data.hasKey("ready")) {
+            LOG.debug("Preview player={} window={} stand={} formula={} ticket={} ready={} costs={} output={}",
+                    owner.getName(), windowId, stand.getPos(), data.getString("id"), data.getLong("ticket"),
+                    data.getBoolean("ready"), data.getTag("costs"), bottles);
+        }
         BrewChannel.CHANNEL.sendTo(new BrewChannel.Preview(windowId,data),(EntityPlayerMP)owner);
     }
 
@@ -180,6 +187,10 @@ public final class ItemsContainer extends Container {
     }
 
     public void request(EntityPlayerMP player, BrewChannel.Request msg) {
+        if (msg.action == 0) {
+            LOG.debug("Confirm player={} window={} stand={} formula={} ticket={}",
+                    player.getName(), msg.window, stand.getPos(), msg.id, msg.ticket);
+        }
         if ((player.isSpectator() && msg.action == 0) || windowId != msg.window || player.openContainer != this || player != owner || !canInteractWith(player)) return;
         if (msg.action >= 16 && msg.action <= 16 + NEXT) {
             enchantItem(player, msg.action - 16);
@@ -206,6 +217,8 @@ public final class ItemsContainer extends Container {
         } else if (msg.action == 0 && view == View.BREW && selected >= 0
                 && catalog.get(selected).id.equals(msg.id) && ticket.consume(msg.ticket)) {
             if (((AlchemyStand)stand).alchemyBrew(selectedBatch)) {
+                LOG.debug("Committed player={} stand={} formula={} yield={}", player.getName(), stand.getPos(),
+                        selectedBatch.id, selectedBatch.yield);
                 stand.getWorld().playSound(null,stand.getPos(),net.minecraft.init.SoundEvents.BLOCK_BREWING_STAND_BREW,
                         net.minecraft.util.SoundCategory.BLOCKS,1.0F,1.0F);
             }

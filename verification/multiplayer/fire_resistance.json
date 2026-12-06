@@ -1,0 +1,15 @@
+{
+  "id": "race:fire_resistance",
+  "name": "Fire Resistance",
+  "effect": "minecraft:fire_resistance",
+  "form": "drinkable",
+  "baseCost": {
+    "minecraft:magma_cream": 1
+  },
+  "potency": [
+    "one"
+  ],
+  "formCost": {},
+  "duration": "standard",
+  "yield": 3
+}

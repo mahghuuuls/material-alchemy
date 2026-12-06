@@ -338,7 +338,7 @@ public final class ItemsScreen extends GuiContainer {
             }
         }
         brew.visible=details() && stand.view()==View.BREW;
-        brew.enabled=data().getBoolean("ready");
+        brew.enabled=data().getBoolean("ready") && !mc.player.isSpectator();
         int yield=data().getInteger("yield");
         brew.displayString=tr(yield==1 ? "brew_one" : "brew_many",yield);
         back.visible=details() || (recipesList() && !directoryOpen());

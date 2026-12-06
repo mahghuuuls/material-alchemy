@@ -4,7 +4,7 @@
   "package": "com.mahghuuuls.materialalchemy.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "mixins.materialalchemy.refmap.json",
-  "mixins": ["BrewingStandTileMixin", "BrewingStandBlockMixin", "DrinkableNameMixin"],
+  "mixins": ["BrewingStandTileMixin", "BrewingStandBlockMixin", "SpectatorStandMixin", "DrinkableNameMixin"],
   "client": ["BottleTooltipMixin"],
   "injectors": {"defaultRequire": 1}
 }

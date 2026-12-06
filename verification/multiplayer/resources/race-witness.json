@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "verification.race.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "server": [
+    "RaceScheduleMixin"
+  ]
+}

@@ -1,0 +1,36 @@
+allprojects {
+    afterEvaluate {
+        def main=sourceSets.main
+        def compile=tasks.register('compileRaceProbe', JavaCompile) {
+            dependsOn tasks.named('classes')
+            source fileTree('verification/multiplayer/probe')
+            classpath=main.compileClasspath+main.output
+            destinationDirectory=layout.buildDirectory.dir('multiplayer-probe/classes')
+            sourceCompatibility='1.8'
+            targetCompatibility='1.8'
+            javaCompiler=tasks.named('compileJava').get().javaCompiler
+        }
+        def jar=tasks.register('multiplayerProbeJar',Jar) {
+            dependsOn compile
+            manifest.attributes("MixinConfigs": "race-witness.json")
+            from("verification/multiplayer/resources")
+            from compile.map { it.destinationDirectory }
+            destinationDirectory=layout.buildDirectory.dir('multiplayer-probe')
+            archiveFileName='multiplayer-probe-dev.jar'
+        }
+        def template=tasks.named('reobfJar').get()
+        tasks.register('multiplayerProbeRelease',template.class.superclass) {
+            dependsOn jar,template
+            inputJar.set(jar.flatMap { it.archiveFile })
+            srg.set(template.srg)
+            exceptorCfg.set(template.exceptorCfg)
+            fieldCsv.set(template.fieldCsv)
+            methodCsv.set(template.methodCsv)
+            mcVersion.set(template.mcVersion)
+            recompMcJar.set(template.recompMcJar)
+            referenceClasspath.from(template.referenceClasspath)
+            destinationDirectory=layout.buildDirectory.dir('multiplayer-probe')
+            archiveFileName='multiplayer-probe.jar'
+        }
+    }
+}

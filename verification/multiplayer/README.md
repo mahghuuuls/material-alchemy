@@ -1,0 +1,11 @@
+# Two brewers sharing the last batch
+
+Use a disposable dedicated server, two distinct players, and the production Material Alchemy JAR on all sides. Stage tiers.json and formulas/fire_resistance.json on the server (the latter is provided here as fire_resistance.json), and race.json in the Toolkit bundles directory. The stand is at (10, 4, 12). The recipe uses exactly one magma cream and three empty bottles to produce three drinkable Fire Resistance I potions.
+
+For a controlled overlap, build multiplayerProbeRelease with the Gradle init script verification/multiplayer/probe.gradle. Install the resulting multiplayer-probe.jar only on the test server. Run race_seed as the agent player, then race_preview. Have the second player join, open the same stand, select Brew and select Fire Resistance. Record two ready previews in debug.log and record the initial tile with the server console command racewitness snapshot.
+
+On the server run racewitness arm. Run race_confirm as the agent. The witness holds that real confirmation at the container entry point without changing stock. On cue the second player clicks Brew. The second confirmation releases the first and both run through the original transaction in arrival order on the server thread. The five-minute gate accepts two distinct players at the fixture stand. An expired run must be discarded. With the gate disarmed, every request passes through immediately.
+
+Capture the two arrival records, matching preview tickets, both production confirmations, one commit, both depleted previews, and the tile snapshot before either player collects. Check exactly three bottles in slots 54 through 56 and zero ingredients. Then have each player collect from Output, and take a final snapshot. Keep the losing player's observation. A solo control, a gate timeout, or two clicks from the same player cannot pass the race.
+
+Repeat from fresh stock for inventory and window changes. With one confirmation held, allow an input hopper to deliver an ingredient and verify the refreshed previews before the second player confirms. In the window case have the first player close and reopen the stand before the second confirms. A held request from the old window must leave stock intact for the second player. Compare both ordered outcomes with the seeded inventory.

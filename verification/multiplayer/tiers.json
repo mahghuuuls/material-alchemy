@@ -1,0 +1,14 @@
+{
+  "potency": {
+    "one": {
+      "level": 1,
+      "cost": {}
+    }
+  },
+  "duration": {
+    "standard": {
+      "ticks": 3600,
+      "cost": {}
+    }
+  }
+}

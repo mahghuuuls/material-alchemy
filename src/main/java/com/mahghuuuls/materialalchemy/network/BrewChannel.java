@@ -39,8 +39,11 @@ public final class BrewChannel {
             buf.writeInt(window); buf.writeLong(ticket); buf.writeByte(action); ByteBufUtils.writeUTF8String(buf,id);
         }
         public void fromBytes(ByteBuf buf) {
-            if (buf.readableBytes()>520) throw new IllegalArgumentException("Oversized brew request");
-            window=buf.readInt(); ticket=buf.readLong(); action=buf.readByte(); id=ByteBufUtils.readUTF8String(buf);
+            if (buf.readableBytes() < 14 || buf.readableBytes() > 520) throw new IllegalArgumentException("Invalid brew request size");
+            window=buf.readInt(); ticket=buf.readLong(); action=buf.readByte(); int length = ByteBufUtils.readVarInt(buf, 2);
+            if (length != buf.readableBytes()) throw new IllegalArgumentException("Invalid brew identifier length");
+            id = buf.toString(buf.readerIndex(), length, java.nio.charset.StandardCharsets.UTF_8);
+            buf.skipBytes(length);
         }
     }
 
