@@ -43,10 +43,10 @@ def walkthrough(extended=False):
     if extended:
         steps=click(3)+search('flight')+photo('extension-search')+click(30)+click(30)+photo('extension-recipe')+click(0)+click(30)+click(20)+click(2)+photo('extension-output')
     else:
-        steps=click(0)+photo('brew-list')+click(11)+photo('brew-splash')+click(10)+click(30)+click(22)*4+photo('brew-level-v')+['devtool client hover 175 102 ticks=12 screenshot=level-v-bill park=true'+screen]
+        steps=click(0)+photo('brew-list')+click(11)+photo('brew-splash')+click(10)+click(51)*4+click(30)+photo('brew-level-v')+['devtool client hover 175 102 ticks=12 screenshot=level-v-bill park=true'+screen]
         steps+=click(3)+photo('recipes-list')+search('fire')+photo('recipes-search')+click(30)+photo('recipes-forms')+click(30)+photo('recipes-missing')
-        steps+=click(13)+click(31)+click(22)*4+photo('recipes-level-v')
-        steps+=click(0)+click(30)+click(22)*4+click(20)+click(2)+photo('collected-batch')
+        steps+=click(13)+click(31)+photo('recipes-level-v')
+        steps+=click(0)+click(30)+click(20)+click(2)+photo('collected-batch')
     if extended:
         steps+=['testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:54b,Count:1b,tag:{materialalchemy:{effect:"potioncore:flight"}}},{Slot:55b,Count:1b},{Slot:56b,Count:1b}]}',
                 'devtool client hover 74 35 ticks=10 screenshot=extension-tooltip park=true'+screen]

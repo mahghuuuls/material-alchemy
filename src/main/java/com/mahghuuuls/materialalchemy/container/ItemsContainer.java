@@ -71,6 +71,9 @@ public final class ItemsContainer extends Container {
 
     private int pageCount = 1;
     private final Map<String,DrinkableFormula> listed = new java.util.HashMap<>();
+    private final Map<String,Integer> chosenLevels = new java.util.HashMap<>();
+    private final Map<String,java.util.NavigableMap<Integer,DrinkableFormula>> listedLevels = new java.util.HashMap<>();
+    private String focusedFormula = "";
     private DrinkableFormula selectedBatch;
     private boolean refresh = true;
     private NonNullList<ItemStack> last;
@@ -104,6 +107,7 @@ public final class ItemsContainer extends Container {
         for (int i=StandStorage.INPUTS;i<last.size();i++) bottles += last.get(i).getCount();
         data.setInteger("output",bottles);
         listed.clear();
+        listedLevels.clear();
         if (view == View.RECIPES) {
             if (!indexSent) sendEffectIndex((EntityPlayerMP)owner);
             data.setString("effect",recipeEffect);
@@ -114,14 +118,17 @@ public final class ItemsContainer extends Container {
                 ItemStack stack=last.get(i);
                 if (!stack.isEmpty()) stock.merge(stack.getItem(),stack.getCount(),Integer::sum);
             }
+            Map<String,java.util.NavigableMap<Integer,DrinkableFormula>> eligible=new java.util.HashMap<>();
             java.util.List<DrinkableFormula> choices = new java.util.ArrayList<>();
             for (FormulaOptions group : view == View.RECIPES
                     ? FormulaCatalog.byEffect().getOrDefault(recipeEffect, java.util.Collections.emptyList()) : catalog) {
-                if (view==View.RECIPES) choices.add(group.first());
-                else if (group.first().form==form) {
-                    DrinkableFormula affordable=group.affordable(stock);
-                    if (affordable!=null) choices.add(affordable);
-                }
+                if (view==View.BREW && group.first().form!=form) continue;
+                java.util.NavigableMap<Integer,DrinkableFormula> levels=group.browseLevels(view==View.BREW ? stock : null);
+                if (levels.isEmpty()) continue;
+                DrinkableFormula lowest=levels.firstEntry().getValue();
+                DrinkableFormula choice=levels.getOrDefault(chosenLevels.getOrDefault(group.id,lowest.level),lowest);
+                eligible.put(group.id,levels);
+                choices.add(choice);
             }
             pageCount=Math.max(1,(choices.size()+PAGE_SIZE-1)/PAGE_SIZE);
             page=Math.min(page,pageCount-1);
@@ -135,16 +142,19 @@ public final class ItemsContainer extends Container {
                 row.setString("name",choice.name);
                 row.setInteger("form",choice.form);
                 row.setTag("bottle",choice.bottle().writeToNBT(new NBTTagCompound()));
+                java.util.NavigableMap<Integer,DrinkableFormula> levels=eligible.get(choice.id);
+                listedLevels.put(choice.id,levels);
+                row.setBoolean("lower",levels.lowerKey(choice.level)!=null);
+                row.setBoolean("higher",levels.higherKey(choice.level)!=null);
+                row.setBoolean("focused",choice.id.equals(focusedFormula));
+                if (view==View.BREW) row.setTag("costs",costRows(choice,stock));
                 rows.appendTag(row);
                 listed.put(choice.id,choice);
             }
             data.setTag("rows",rows);
         }
         if (selected >= 0 && (view == View.BREW || view == View.RECIPES)) {
-            FormulaOptions group=catalog.get(selected);
             DrinkableFormula formula = selectedBatch;
-            data.setBoolean("lower",group.adjacentLevel(formula,false)!=null);
-            data.setBoolean("higher",group.adjacentLevel(formula,true)!=null);
             BatchQuote quote = new BatchQuote(formula,last,StandStorage.INPUTS);
             data.setString("id",formula.id);
             data.setString("name",formula.name);
@@ -152,17 +162,21 @@ public final class ItemsContainer extends Container {
             data.setInteger("yield",formula.yield);
             data.setInteger("room",quote.outputRoom);
             data.setBoolean("ready",quote.canBrew(formula));
-            NBTTagList costs = new NBTTagList();
-            for (Map.Entry<Item,Integer> row : formula.cost.entrySet()) {
-                NBTTagCompound cost = new NBTTagCompound();
-                cost.setString("item",row.getKey().getRegistryName().toString());
-                cost.setInteger("need",row.getValue());
-                cost.setInteger("have",quote.available.getOrDefault(row.getKey(),0));
-                costs.appendTag(cost);
-            }
-            data.setTag("costs",costs);
+            data.setTag("costs",costRows(formula,quote.available));
         }
         BrewChannel.CHANNEL.sendTo(new BrewChannel.Preview(windowId,data),(EntityPlayerMP)owner);
+    }
+
+    private static NBTTagList costRows(DrinkableFormula formula, Map<Item,Integer> stock) {
+        NBTTagList costs = new NBTTagList();
+        for (Map.Entry<Item,Integer> row : formula.cost.entrySet()) {
+            NBTTagCompound cost = new NBTTagCompound();
+            cost.setString("item",row.getKey().getRegistryName().toString());
+            cost.setInteger("need",row.getValue());
+            cost.setInteger("have",stock.getOrDefault(row.getKey(),0));
+            costs.appendTag(cost);
+        }
+        return costs;
     }
 
     public void request(EntityPlayerMP player, BrewChannel.Request msg) {
@@ -180,11 +194,15 @@ public final class ItemsContainer extends Container {
             recipeEffect=msg.id;
             page=0;
         } else if (msg.action == 1 && selected < 0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
-            for (int i=0;i<catalog.size();i++) if (catalog.get(i).id.equals(msg.id)) { selected=i; selectedBatch=listed.get(msg.id); break; }
-        } else if ((msg.action==2 || msg.action==5) && selected>=0 && catalog.get(selected).id.equals(msg.id)
-                && ticket.consume(msg.ticket)) {
-            DrinkableFormula target=catalog.get(selected).adjacentLevel(selectedBatch,msg.action==2);
-            if (target!=null) selectedBatch=target;
+            for (int i=0;i<catalog.size();i++) if (catalog.get(i).id.equals(msg.id)) { selected=i; selectedBatch=listed.get(msg.id); focusedFormula=msg.id; chosenLevels.put(msg.id,selectedBatch.level); break; }
+        } else if ((msg.action==2 || msg.action==5) && selected<0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
+            java.util.NavigableMap<Integer,DrinkableFormula> levels=listedLevels.get(msg.id);
+            int current=listed.get(msg.id).level;
+            Integer next=msg.action==2 ? levels.higherKey(current) : levels.lowerKey(current);
+            if (next!=null) {
+                focusedFormula=msg.id;
+                chosenLevels.put(msg.id,next);
+            }
         } else if (msg.action == 0 && view == View.BREW && selected >= 0
                 && catalog.get(selected).id.equals(msg.id) && ticket.consume(msg.ticket)) {
             if (((AlchemyStand)stand).alchemyBrew(selectedBatch)) {

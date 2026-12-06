@@ -40,10 +40,13 @@ public final class FormulaOptions {
 
     public DrinkableFormula first() { return tiers.values().iterator().next(); }
 
-    public DrinkableFormula affordable(Map<Item,Integer> stock) {
+    /** A null stock lookup is the unfiltered Recipes view. Keep the first payable base for each level. */
+    public NavigableMap<Integer,DrinkableFormula> browseLevels(Map<Item,Integer> stock) {
+        if (stock == null) return Collections.unmodifiableNavigableMap(levelOrder);
+        NavigableMap<Integer,DrinkableFormula> available = new TreeMap<>();
         for (DrinkableFormula choice : tiers.values())
             if (choice.cost.entrySet().stream().allMatch(e -> stock.getOrDefault(e.getKey(),0)>=e.getValue()))
-                return choice;
-        return null;
+                available.putIfAbsent(choice.level,choice);
+        return available;
     }
 }

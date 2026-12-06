@@ -31,7 +31,8 @@ public final class ItemsScreen extends GuiContainer {
     private static final ResourceLocation RECIPE_BOOK = new ResourceLocation("materialalchemy", "textures/gui/recipe_book.png");
 
     private final ItemsContainer stand;
-    private GuiButton brew, back, previous, next, more, lowerLevel, nextLevel;
+    private GuiButton brew, back, previous, next, more;
+    private final GuiButton[] lower=new GuiButton[ItemsContainer.PAGE_SIZE], higher=new GuiButton[ItemsContainer.PAGE_SIZE];
     private final GuiButton[] forms = new GuiButton[3];
     private final GuiButton[] rows = new GuiButton[ItemsContainer.PAGE_SIZE];
     private static final String[] FORM_NAMES={"drinkable","splash","lingering"};
@@ -113,14 +114,16 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.OUTPUT, new ItemStack(Blocks.HOPPER)));
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
         brew = addButton(new BrewButton(guiLeft+DETAIL_LEFT, guiTop+82));
-        lowerLevel=addButton(new PageArrow(24,guiLeft+121,guiTop+16,-1));
-        nextLevel=addButton(new PageArrow(22,guiLeft+153,guiTop+16,1));
         back = addButton(new PageArrow(ItemsContainer.BACK,guiLeft+8,guiTop+3,-1));
         previous = addButton(new PageArrow(ItemsContainer.PREVIOUS,guiLeft+32,guiTop+105,-1));
         next = addButton(new PageArrow(ItemsContainer.NEXT,guiLeft+152,guiTop+105,1));
         more = addButton(new PageArrow(21,guiLeft+151,guiTop+62,1));
-        for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,8,23+24*n,20,20));
-        for (int n=0;n<rows.length;n++) rows[n]=addButton(new Entry(30+n,33,25+19*n,135,18));
+        for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,98+24*n,2,20,20));
+        for (int n=0;n<rows.length;n++) {
+            rows[n]=addButton(new Entry(30+n,8,25+19*n,160,18));
+            lower[n]=addButton(new PageArrow(50+2*n,0,0,-1));
+            higher[n]=addButton(new PageArrow(51+2*n,0,0,1));
+        }
     }
 
     private final class BrewButton extends GuiButton {
@@ -169,7 +172,8 @@ public final class ItemsScreen extends GuiContainer {
             if (!visible) return;
             hovered=mx>=x && mx<x+width && my>=y && my<y+height;
             boolean filter=id<30;
-            boolean chosen=filter && data().getInteger("form")==id-ItemsContainer.FORM_FIRST;
+            boolean chosen=filter ? data().getInteger("form")==id-ItemsContainer.FORM_FIRST
+                    : !directoryOpen() && choices().getCompoundTagAt(id-30).getBoolean("focused");
             drawRect(x,y,x+width,y+height,chosen ? 0xff645838 : 0xff8b8b8b);
             drawRect(x+1,y+1,x+width-1,y+height-1,chosen ? 0xffead599 : hovered ? 0xffebe5d7 : 0xffdcdcdc);
             ItemStack icon=directoryOpen() && !filter ? entry(id-30).icon : filter ? new ItemStack(FORM_ITEMS[id-ItemsContainer.FORM_FIRST])
@@ -185,6 +189,11 @@ public final class ItemsScreen extends GuiContainer {
                     fontRenderer.drawString(tr(FORM_NAMES[row.getInteger("form")]),x+22,y+9,0x55504a);
                 } else fontRenderer.drawString(fit(name,width-32),x+22,y+5,0x383838);
                 fontRenderer.drawString(">",x+width-8,y+5,0x635e53);
+                if (!directoryOpen()) {
+                    String rank=rankText(icon);
+                    int center=(lower[id-30].x+14+higher[id-30].x)/2;
+                    fontRenderer.drawString(rank,center-fontRenderer.getStringWidth(rank)/2,y+5,0x55445f);
+                }
             }
         }
     }
@@ -245,9 +254,10 @@ public final class ItemsScreen extends GuiContainer {
         brewCosts.reset();
         if (b==more) { costPage++; return; }
         costPage=0;
-        if (b==nextLevel || b==lowerLevel) {
+        if (b.id>=50) {
+            NBTTagCompound row=choices().getCompoundTagAt((b.id-50)/2);
             BrewChannel.CHANNEL.sendToServer(new BrewChannel.Request(stand.windowId,data().getLong("ticket"),
-                    data().getString("id"),b==nextLevel ? 2 : 5));
+                    row.getString("id"),b.id%2==1 ? 2 : 5));
             return;
         }
         if (b.id>=30 && directoryOpen()) {
@@ -266,7 +276,8 @@ public final class ItemsScreen extends GuiContainer {
     @Override public void handleMouseInput() throws IOException {
         super.handleMouseInput();
         int delta=Mouse.getEventDWheel();
-        if (delta!=0 && brew.visible && brew.isMouseOver() && isShiftKeyDown()) {
+        if (delta!=0 && isShiftKeyDown() && ((brew.visible && brew.isMouseOver()) ||
+                (stand.view()==View.BREW && Arrays.stream(rows).anyMatch(b -> b.visible && b.isMouseOver())))) {
             brewCosts.scroll(delta>0 ? -1 : 1);
             return;
         }
@@ -295,19 +306,29 @@ public final class ItemsScreen extends GuiContainer {
         int visible=directoryOpen() ? directory.matches.size()-directory.page*rows.length : choices().tagCount();
         for (int i=0;i<rows.length;i++) {
             rows[i].visible=list && i<visible;
-            rows[i].x=guiLeft+(recipes ? 8 : 33);
-            rows[i].width=recipes ? 160 : 135;
+            rows[i].x=guiLeft+8;
+            rows[i].width=160;
             rows[i].y=guiTop+(directoryOpen() ? 35+17*i : 25+19*i);
             rows[i].height=directoryOpen() ? 16 : 18;
+            NBTTagCompound row=choices().getCompoundTagAt(i);
+            boolean formula=rows[i].visible && !directoryOpen();
+            boolean multiple=row.getBoolean("lower") || row.getBoolean("higher");
+            lower[i].visible=higher[i].visible=formula && multiple;
+            lower[i].enabled=row.getBoolean("lower");
+            higher[i].enabled=row.getBoolean("higher");
+            if (formula) {
+                String rank=rankText(new ItemStack(row.getCompoundTag("bottle")));
+                higher[i].x=guiLeft+154;
+                lower[i].x=higher[i].x-14-Math.max(16,fontRenderer.getStringWidth(rank)+4);
+                lower[i].y=higher[i].y=rows[i].y+3;
+                rows[i].width=lower[i].x-rows[i].x-2;
+            }
         }
         brew.visible=details() && stand.view()==View.BREW;
         brew.enabled=data().getBoolean("ready");
         int yield=data().getInteger("yield");
         brew.displayString=tr(yield==1 ? "brew_one" : "brew_many",yield);
         back.visible=details() || (recipesList() && !directoryOpen());
-        nextLevel.enabled=data().getBoolean("higher");
-        lowerLevel.enabled=data().getBoolean("lower");
-        lowerLevel.visible=nextLevel.visible=details() && (nextLevel.enabled || lowerLevel.enabled);
         if (details()) positionLevelControl();
         more.visible=details() && costs().tagCount()>6;
         previous.visible=next.visible=list && pages()>1;
@@ -328,14 +349,18 @@ public final class ItemsScreen extends GuiContainer {
         renderHoveredToolTip(mx,my);
         for (GuiButton b:buttonList) if (b.visible && b.isMouseOver()) {
             if (b instanceof Tab || b==back) drawHoveringText(b==back ? tr("back") : b.displayString,mx,my);
-            else if (b==nextLevel || b==lowerLevel) {
-                drawHoveringText(tr(b==nextLevel ? "next_level" : "previous_level"),mx,my);
+            else if (b.id>=50) {
+                drawHoveringText(tr(b.id%2==1 ? "next_level" : "previous_level"),mx,my);
                 return;
             }
             else if (b==previous || b==next || b==more) drawHoveringText(tr(b==previous ? "previous_page" : b==next ? "next_page" : "more_costs"),mx,my);
             else if (b==brew) drawBrewTooltip(mx,my);
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
-            else if (b.id>=30) drawHoveringText(rowName(b.id-30),mx,my);
+            else if (b.id>=30) {
+                int row=b.id-30;
+                if (stand.view()==View.BREW) drawRowBill(row,mx,my);
+                else drawHoveringText(rowName(row),mx,my);
+            }
         }
         if (details() && my>=guiTop+3 && my<guiTop+14) {
             int start=32+fontRenderer.getStringWidth(title(stand.view()));
@@ -363,6 +388,25 @@ public final class ItemsScreen extends GuiContainer {
     }
     private static int deficit(NBTTagCompound cost) {
         return Math.max(0,cost.getInteger("need")-cost.getInteger("have"));
+    }
+
+    private void drawRowBill(int i,int mx,int my) {
+        NBTTagCompound row=choices().getCompoundTagAt(i);
+        brewCosts.begin(width);
+        brewCosts.text(rowName(i)+" "+rankText(new ItemStack(row.getCompoundTag("bottle"))),0xffffff);
+        NBTTagList bill=row.getTagList("costs",10);
+        for (int n=0;n<bill.tagCount();n++) {
+            NBTTagCompound cost=bill.getCompoundTagAt(n);
+            brewCosts.cost(ingredient(cost),cost.getInteger("have"),cost.getInteger("need"));
+        }
+        brewCosts.draw(mx,my,width,height,"");
+    }
+
+    private String rankText(ItemStack bottle) {
+        PotionEffect effect=BottleDescription.markedEffect(bottle);
+        if (effect==null) return "";
+        String rank=BottleDescription.potency(effect);
+        return fontRenderer.getStringWidth(rank)>32 ? Integer.toString(effect.getAmplifier()+1) : rank;
     }
 
     private void drawBrewTooltip(int mouseX,int mouseY) {
@@ -409,7 +453,7 @@ public final class ItemsScreen extends GuiContainer {
         if (!current()) return;
         if (details()) { drawDetail(); return; }
         if (stand.view()!=View.BREW && stand.view()!=View.RECIPES) return;
-        if (stand.view()==View.BREW) fontRenderer.drawString(tr(FORM_NAMES[data().getInteger("form")]),34,14,0x404040);
+        if (stand.view()==View.BREW) fontRenderer.drawString(tr(FORM_NAMES[data().getInteger("form")]),8,15,0x404040);
         if (pages()>1) {
             String label=tr("page",page()+1,pages());
             fontRenderer.drawString(label,99-fontRenderer.getStringWidth(label)/2,108,0x49443d);
@@ -445,9 +489,8 @@ public final class ItemsScreen extends GuiContainer {
         levelLabel=BottleDescription.potency(effect);
         if (fontRenderer.getStringWidth(levelLabel)>32) levelLabel=Integer.toString(effect.getAmplifier()+1);
         int width=fontRenderer.getStringWidth(levelLabel);
-        lowerLevel.x=nextLevel.x-14-Math.max(18,width+6);
-        levelX=nextLevel.visible ? (lowerLevel.x+14+nextLevel.x-width)/2-guiLeft : 167-width;
-        int available=(nextLevel.visible ? lowerLevel.x-guiLeft : levelX)-34;
+        levelX=167-width;
+        int available=levelX-34;
         headingScale=Math.max(0.85F, Math.min(1.0F, available/(float)Math.max(1,fontRenderer.getStringWidth(effectName))));
         headingLabel=fit(effectName,(int)(available/headingScale));
     }
