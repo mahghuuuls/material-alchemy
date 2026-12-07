@@ -1,0 +1,102 @@
+{
+  "race_seed": {
+    "commands": [
+      "gamerule doTileDrops false",
+      {
+        "command": "clear @s",
+        "toleratedFailures": [
+          "commands.clear.failure"
+        ]
+      },
+      "gamemode creative @s",
+      "tp @s 10.5 4 10.5 0 0",
+      "devtool await chunks 9 9 12 13 200 populated",
+      {
+        "command": "setblock 10 3 12 minecraft:stone",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      {
+        "command": "setblock 10 4 12 air",
+        "toleratedFailures": [
+          "commands.setblock.noChange"
+        ]
+      },
+      "setblock 10 4 12 minecraft:brewing_stand 0 replace {BrewTime:120s,Fuel:5b,Items:[{Slot:0b,id:\"minecraft:magma_cream\",Count:1b,Damage:0s},{Slot:1b,id:\"minecraft:glass_bottle\",Count:3b,Damage:0s},{Slot:4b,id:\"minecraft:paper\",Count:7b,Damage:0s,tag:{display:{Name:\"Archive witness\"}}}]}"
+    ],
+    "result": true
+  },
+  "race_preview": {
+    "commands": [
+      "tp @s 10.5 6 12.5 0 90",
+      {
+        "command": "devtool client face block 10 4 12 up wait=done",
+        "delayTicks": 30
+      },
+      "devtool client use wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 12
+      },
+      "devtool client click button 0 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 12
+      },
+      "devtool client click button 30 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 12
+      }
+    ],
+    "result": true
+  },
+  "race_confirm": {
+    "commands": [
+      "devtool client click button 20 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 12
+      }
+    ],
+    "result": true
+  },
+  "race_finished": {
+    "commands": [
+      "devtool mark race-finished"
+    ],
+    "result": true
+  },
+  "race_ready": {
+    "commands": [
+      "devtool mark race-ready"
+    ],
+    "result": true
+  },
+  "final_collect": {
+    "commands": [
+      "devtool client click button 2 expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      {
+        "command": "devtool client screen wait=done",
+        "delayTicks": 8
+      },
+      "devtool client click slot 54 shift expect=com.mahghuuuls.materialalchemy.client.ItemsScreen wait=done",
+      "devtool client close wait=done",
+      {
+        "command": "devtool client tooltip 8 wait=done",
+        "delayTicks": 8
+      },
+      "testfor @s {Inventory:[{id:\"minecraft:potion\",Count:1b,tag:{CustomPotionEffects:[{Id:12b,Amplifier:0b,Duration:3600}]}}]}"
+    ],
+    "result": true
+  },
+  "final_after": {
+    "commands": [
+      "tp @s 10.5 6 12.5",
+      "devtool await chunks 9 9 12 13 200 populated",
+      "testforblock 10 4 12 minecraft:brewing_stand -1 {MaterialAlchemyVersion:2,BrewTime:0s,Fuel:0b,Items:[{Slot:4b,id:\"minecraft:paper\",Count:7b,tag:{display:{Name:\"Archive witness\"}}},{Slot:55b,id:\"minecraft:potion\",Count:1b,tag:{CustomPotionEffects:[{Id:12b,Amplifier:0b,Duration:3600}]}},{Slot:56b,id:\"minecraft:potion\",Count:1b}]}"
+    ],
+    "result": true
+  }
+}
