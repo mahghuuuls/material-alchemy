@@ -36,9 +36,7 @@ materialalchemy.splash_name=Splash Potion of %s
 materialalchemy.lingering_name=Lingering Potion of %s
 materialalchemy.search=Search effects
 materialalchemy.no_matches=No matching effects.
-materialalchemy.effect_count=%s effects
 materialalchemy.page=Page %s / %s
-materialalchemy.one_effect=1 effect
 
 materialalchemy.previous_page=Previous page
 materialalchemy.next_page=Next page

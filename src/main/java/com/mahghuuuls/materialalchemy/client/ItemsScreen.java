@@ -170,6 +170,9 @@ public final class ItemsScreen extends GuiContainer {
         Entry(int id,int x,int y,int width,int height) {
             super(id,guiLeft+x,guiTop+y,width,height,"");
         }
+        @Override public boolean mousePressed(Minecraft client,int mx,int my) {
+            return !(recipesList() && !directoryOpen() && id>=30) && super.mousePressed(client,mx,my);
+        }
         @Override public void drawButton(Minecraft client,int mx,int my,float ticks) {
             if (!visible) return;
             hovered=mx>=x && mx<x+width && my>=y && my<y+height;
@@ -200,7 +203,7 @@ public final class ItemsScreen extends GuiContainer {
                     fontRenderer.drawString(fit(row.getString("name"),width-32),x+22,y+1,0x383838);
                     fontRenderer.drawString(tr(FORM_NAMES[row.getInteger("form")]),x+22,y+9,0x55504a);
                 } else fontRenderer.drawString(fit(name,width-32),x+22,y+5,0x383838);
-                fontRenderer.drawString(">",x+width-8,y+5,0x635e53);
+                if (!recipesList() || directoryOpen()) fontRenderer.drawString(">",x+width-8,y+5,0x635e53);
                 if (!directoryOpen()) {
                     String rank=rankText(icon);
                     int center=(lower[id-30].x+14+higher[id-30].x)/2;
@@ -290,7 +293,7 @@ public final class ItemsScreen extends GuiContainer {
         super.handleMouseInput();
         int delta=Mouse.getEventDWheel();
         if (delta!=0 && isShiftKeyDown() && ((brew.visible && brew.isMouseOver()) ||
-                (stand.view()==View.BREW && Arrays.stream(rows).anyMatch(b -> b.visible && b.isMouseOver())))) {
+                (!directoryOpen() && Arrays.stream(rows).anyMatch(b -> b.visible && b.isMouseOver())))) {
             brewCosts.scroll(delta>0 ? -1 : 1);
             return;
         }
@@ -321,7 +324,7 @@ public final class ItemsScreen extends GuiContainer {
             rows[i].visible=list && i<visible;
             rows[i].x=guiLeft+8;
             rows[i].width=160;
-            rows[i].y=guiTop+(directoryOpen() ? 35+17*i : 25+19*i);
+            rows[i].y=guiTop+(directoryOpen() ? 20+17*i : 25+19*i);
             rows[i].height=directoryOpen() ? 16 : 18;
             NBTTagCompound row=choices().getCompoundTagAt(i);
             boolean formula=rows[i].visible && !directoryOpen();
@@ -370,7 +373,7 @@ public final class ItemsScreen extends GuiContainer {
             else if (b.id>=10 && b.id<=12) drawHoveringText(tr(FORM_NAMES[b.id-10]),mx,my);
             else if (b.id>=30) {
                 int row=b.id-30;
-                if (stand.view()==View.BREW) drawRowBill(row,mx,my);
+                if (!directoryOpen()) drawRowBill(row,mx,my);
                 else drawHoveringText(rowName(row),mx,my);
             }
         }
@@ -406,11 +409,22 @@ public final class ItemsScreen extends GuiContainer {
 
     private void drawRowBill(int i,int mx,int my) {
         NBTTagCompound row=choices().getCompoundTagAt(i);
-        String key=row.getString("id")+":"+rankText(new ItemStack(row.getCompoundTag("bottle")));
+        ItemStack bottle=new ItemStack(row.getCompoundTag("bottle"));
+        String rank=rankText(bottle);
+        String key=row.getString("id")+":"+rank;
         if (!key.equals(lastBill)) brewCosts.reset();
         lastBill=key;
         brewCosts.begin(width);
-        brewCosts.text(rowName(i)+" "+rankText(new ItemStack(row.getCompoundTag("bottle"))),0xffffff);
+        if (recipesList()) {
+            brewCosts.text(row.getString("name")+" "+rank,0xffffff);
+            PotionEffect effect=BottleDescription.markedEffect(bottle);
+            if (effect!=null) {
+                brewCosts.text(tr("form_duration",tr(FORM_NAMES[row.getInteger("form")]),BottleDescription.duration(bottle,effect)),0xdddddd);
+                String hint=BottleDescription.hint(bottle,effect);
+                if (!hint.isEmpty()) brewCosts.text(hint,0xdddddd);
+            }
+            brewCosts.text(tr("yield",row.getInteger("yield")),0xffffff);
+        } else brewCosts.text(rowName(i)+" "+rank,0xffffff);
         NBTTagList bill=row.getTagList("costs",10);
         for (int n=0;n<bill.tagCount();n++) {
             NBTTagCompound cost=bill.getCompoundTagAt(n);
@@ -465,7 +479,13 @@ public final class ItemsScreen extends GuiContainer {
         drawTexturedModalRect(guiLeft,guiTop+125,0,126,BODY_WIDTH,96);
     }
     @Override protected void drawGuiContainerForegroundLayer(int x,int y) {
-        fontRenderer.drawString(title(stand.view()),back.visible ? 26 : 8,5,0x404040);
+        boolean headerIcon=!back.visible && (stand.view()==View.BREW || stand.view()==View.RECIPES);
+        if (headerIcon) {
+            GlStateManager.color(1,1,1,1);
+            mc.getTextureManager().bindTexture(stand.view()==View.BREW ? BREW_POTION : RECIPE_BOOK);
+            drawModalRectWithCustomSizedTexture(5,1,0,0,16,16,16,16);
+        }
+        fontRenderer.drawString(title(stand.view()),back.visible ? 26 : headerIcon ? 22 : 8,5,0x404040);
         fontRenderer.drawString(I18n.format("container.inventory"),8,128,0x404040);
         if (!current()) return;
         if (details()) { drawDetail(); return; }
@@ -475,9 +495,7 @@ public final class ItemsScreen extends GuiContainer {
             fontRenderer.drawString(label,99-fontRenderer.getStringWidth(label)/2,108,0x49443d);
         }
         if (directoryOpen() && data().getInteger("count")>0) {
-            String count=tr(directory.matches.size()==1 ? "one_effect" : "effect_count",directory.matches.size());
-            fontRenderer.drawString(count,8,22,0x49443d);
-            if (directory.matches.isEmpty()) fontRenderer.drawString(tr("no_matches"),9,40,0x49443d);
+            if (directory.matches.isEmpty()) fontRenderer.drawString(tr("no_matches"),9,22,0x49443d);
             return;
         }
         if (recipesList() && !directoryOpen()) fontRenderer.drawString(fit(effectTitle(),160),8,16,0x404040);
@@ -536,12 +554,11 @@ public final class ItemsScreen extends GuiContainer {
         GlStateManager.disableLighting();
         fontRenderer.drawString(tr("ingredients"),DETAIL_LEFT,47,DETAIL_TEXT_COLOR);
         GlStateManager.enableLighting();
-        String shortage="";
+
         for (int i=0;i<costs().tagCount();i++) {
             NBTTagCompound c=costs().getCompoundTagAt(i);
             ItemStack item=ingredient(c);
-            boolean missing=c.getInteger("have")<c.getInteger("need");
-            if (stand.view()==View.RECIPES && missing && shortage.isEmpty()) shortage=tr("missing",c.getInteger("need")-c.getInteger("have"),item.getDisplayName());
+
             int pos=i-firstCost();
             if (pos<0 || pos>=6) continue;
             int x=DETAIL_LEFT+1+COST_SPACING*pos;
@@ -553,13 +570,5 @@ public final class ItemsScreen extends GuiContainer {
             GlStateManager.enableDepth();
             GlStateManager.enableLighting();
         }
-        int room=data().getInteger("room"), yield=data().getInteger("yield");
-        if (shortage.isEmpty() && room<yield) shortage=tr("output_room",room,yield);
-        if (stand.view()==View.RECIPES && !shortage.isEmpty()) {
-            GlStateManager.disableLighting();
-            fontRenderer.drawString(fontRenderer.trimStringToWidth(shortage,160),DETAIL_LEFT,106,DETAIL_TEXT_COLOR);
-            GlStateManager.enableLighting();
-        }
-        if (stand.view()==View.RECIPES) fontRenderer.drawString(tr("yield",yield),DETAIL_LEFT,86,0x404040);
     }
 }

@@ -33,6 +33,7 @@ def walkthrough(extended=False):
     def wait(n):return {'command':'devtool client screen wait=done','delayTicks':n}
     def click(i):return ['devtool client click button '+str(i)+screen,wait(6)]
     def photo(name):return ['devtool client pointer park wait=done','devtool screenshot '+name+' 4 hide=chat,toasts','devtool await screenshot '+name]
+    def hover(y,name):return ['devtool client hover 110 %d ticks=12 screenshot=%s park=true'%(y,name)+screen]
     def search(text):return ['devtool client click at 170 17 left'+screen,'devtool client type '+text,wait(4)]
     stock=[('magma_cream',4),('glass_bottle',24),('sugar',2),('fish',2),('gold_nugget',2),('nether_star',2),('redstone',6),('gunpowder',4),('glowstone_dust',4)]
     if extended:stock=[('feather',1),('glass_bottle',3)]
@@ -41,11 +42,11 @@ def walkthrough(extended=False):
            'setblock 10 3 12 minecraft:stone','setblock 10 4 12 minecraft:brewing_stand 0 replace {MaterialAlchemyVersion:2,Items:['+raw+']}',
            {'command':'devtool client face block 10 4 12 up wait=done','delayTicks':30},'devtool client use wait=done',wait(12)]
     if extended:
-        steps=click(3)+search('flight')+photo('extension-search')+click(30)+click(30)+photo('extension-recipe')+click(0)+click(30)+click(20)+click(2)+photo('extension-output')
+        steps=click(3)+search('flight')+photo('extension-search')+click(30)+hover(42,'extension-recipe')+click(0)+click(30)+click(20)+click(2)+photo('extension-output')
     else:
         steps=click(0)+photo('brew-list')+click(11)+photo('brew-splash')+click(10)+click(51)*4+click(50)+click(51)+['devtool client hover 110 42 ticks=12 screenshot=list-bill park=true'+screen]+click(30)+photo('brew-level-v')+['devtool client hover 175 102 ticks=12 screenshot=level-v-bill park=true'+screen]
-        steps+=click(3)+photo('recipes-list')+search('fire')+photo('recipes-search')+click(30)+photo('recipes-forms')+click(30)+photo('recipes-missing')
-        steps+=click(13)+click(31)+photo('recipes-level-v')
+        steps+=click(3)+photo('recipes-list')+search('fire')+photo('recipes-search')+click(30)+photo('recipes-forms')+hover(42,'recipes-missing')
+        steps+=hover(61,'recipes-level-v')
         steps+=click(0)+click(30)+click(20)+click(2)+photo('collected-batch')
     if extended:
         steps+=['testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:54b,Count:1b,tag:{materialalchemy:{effect:"potioncore:flight"}}},{Slot:55b,Count:1b},{Slot:56b,Count:1b}]}',
@@ -53,7 +54,7 @@ def walkthrough(extended=False):
     else:
         steps+=['testforblock 10 4 12 minecraft:brewing_stand -1 {Items:[{Slot:54b,Count:1b,tag:{CustomPotionEffects:[{Id:12b,Amplifier:4b,Duration:3600}]}},{Slot:55b,Count:1b},{Slot:56b,Count:1b},{Slot:5b,Count:1b},{Slot:6b,Count:6b}]}']
         steps+=click(1)+photo('items-stock')+click(3)+['devtool client click at 170 17 left'+screen,'devtool client type key=backspace times=4','devtool client type Random Negative Effect',wait(4)]+photo('long-label')
-        steps+=click(30)+click(30)+photo('long-label-detail')+click(0)
+        steps+=click(30)+hover(42,'long-label-detail')+click(0)
         steps+=['setblock 10 5 12 minecraft:hopper 0 replace {Items:[{Slot:0b,id:"minecraft:blaze_rod",Count:1b}]}',wait(24)]+click(15)+photo('hopper-refresh')+click(30)+photo('hopper-detail')
         steps+=['replaceitem block 10 4 12 slot.container.9 minecraft:air',wait(10)]+photo('disabled-brew')+['devtool client hover 175 102 ticks=12 screenshot=missing-bill park=true'+screen]
     return {'browse':dict(commands=setup+steps+['devtool client close wait=done'],result=True)}

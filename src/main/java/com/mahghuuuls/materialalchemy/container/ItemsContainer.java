@@ -149,13 +149,14 @@ public final class ItemsContainer extends Container {
                 row.setBoolean("lower",levels.lowerKey(choice.level)!=null);
                 row.setBoolean("higher",levels.higherKey(choice.level)!=null);
                 row.setBoolean("focused",choice.id.equals(focusedFormula));
-                if (view==View.BREW) row.setTag("costs",costRows(choice,stock));
+                row.setTag("costs",costRows(choice,stock));
+                if (view==View.RECIPES) row.setInteger("yield",choice.yield);
                 rows.appendTag(row);
                 listed.put(choice.id,choice);
             }
             data.setTag("rows",rows);
         }
-        if (selected >= 0 && (view == View.BREW || view == View.RECIPES)) {
+        if (selected >= 0 && view == View.BREW) {
             DrinkableFormula formula = selectedBatch;
             BatchQuote quote = new BatchQuote(formula,last,StandStorage.INPUTS);
             data.setString("id",formula.id);
@@ -204,7 +205,7 @@ public final class ItemsContainer extends Container {
                 && FormulaCatalog.byEffect().containsKey(msg.id) && ticket.consume(msg.ticket)) {
             recipeEffect=msg.id;
             page=0;
-        } else if (msg.action == 1 && selected < 0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
+        } else if (msg.action == 1 && view == View.BREW && selected < 0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
             for (int i=0;i<catalog.size();i++) if (catalog.get(i).id.equals(msg.id)) { selected=i; selectedBatch=listed.get(msg.id); focusedFormula=msg.id; chosenLevels.put(msg.id,selectedBatch.level); break; }
         } else if ((msg.action==2 || msg.action==5) && selected<0 && listed.containsKey(msg.id) && ticket.consume(msg.ticket)) {
             java.util.NavigableMap<Integer,DrinkableFormula> levels=listedLevels.get(msg.id);
