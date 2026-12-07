@@ -117,8 +117,8 @@ public final class ItemsScreen extends GuiContainer {
         addButton(new Tab(View.RECIPES, ItemStack.EMPTY));
         brew = addButton(new BrewButton(guiLeft+DETAIL_LEFT, guiTop+82));
         back = addButton(new PageArrow(ItemsContainer.BACK,guiLeft+8,guiTop+3,-1));
-        previous = addButton(new PageArrow(ItemsContainer.PREVIOUS,guiLeft+32,guiTop+105,-1));
-        next = addButton(new PageArrow(ItemsContainer.NEXT,guiLeft+152,guiTop+105,1));
+        previous = addButton(new PageArrow(ItemsContainer.PREVIOUS,guiLeft+BODY_WIDTH/2-67,guiTop+105,-1));
+        next = addButton(new PageArrow(ItemsContainer.NEXT,guiLeft+BODY_WIDTH/2+53,guiTop+105,1));
         more = addButton(new PageArrow(21,guiLeft+151,guiTop+62,1));
         for (int n=0;n<3;n++) forms[n]=addButton(new Entry(ItemsContainer.FORM_FIRST+n,SELECTOR_RIGHT-16-20*(forms.length-1-n),5,16,16));
         for (int n=0;n<rows.length;n++) {
@@ -483,7 +483,7 @@ public final class ItemsScreen extends GuiContainer {
         if (headerIcon) {
             GlStateManager.color(1,1,1,1);
             mc.getTextureManager().bindTexture(stand.view()==View.BREW ? BREW_POTION : RECIPE_BOOK);
-            drawModalRectWithCustomSizedTexture(5,1,0,0,16,16,16,16);
+            drawModalRectWithCustomSizedTexture(5,stand.view()==View.BREW ? 3 : 1,0,0,16,16,16,16);
         }
         fontRenderer.drawString(title(stand.view()),back.visible ? 26 : headerIcon ? 22 : 8,5,0x404040);
         fontRenderer.drawString(I18n.format("container.inventory"),8,128,0x404040);
@@ -492,7 +492,7 @@ public final class ItemsScreen extends GuiContainer {
         if (stand.view()!=View.BREW && stand.view()!=View.RECIPES) return;
         if (pages()>1) {
             String label=tr("page",page()+1,pages());
-            fontRenderer.drawString(label,99-fontRenderer.getStringWidth(label)/2,108,0x49443d);
+            fontRenderer.drawString(label,(BODY_WIDTH-fontRenderer.getStringWidth(label))/2,108,0x49443d);
         }
         if (directoryOpen() && data().getInteger("count")>0) {
             if (directory.matches.isEmpty()) fontRenderer.drawString(tr("no_matches"),9,22,0x49443d);
