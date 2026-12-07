@@ -249,10 +249,7 @@ public final class ItemsScreen extends GuiContainer {
             RenderHelper.enableGUIStandardItemLighting();
             itemRender.renderItemAndEffectIntoGUI(icon, x + 4, y + 4);
             RenderHelper.disableStandardItemLighting();
-            if (view == View.OUTPUT && data().getInteger("output") > 0) {
-                String label=String.valueOf(data().getInteger("output"));
-                fontRenderer.drawStringWithShadow(label,x+23-fontRenderer.getStringWidth(label),y+14,0xffffff);
-            }
+
         }
     }
 

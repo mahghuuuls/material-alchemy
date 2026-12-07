@@ -105,9 +105,6 @@ public final class ItemsContainer extends Container {
         data.setLong("ticket",ticket.renew());
         data.setInteger("view",view.ordinal());
         data.setInteger("form",form);
-        int bottles = 0;
-        for (int i=StandStorage.INPUTS;i<last.size();i++) bottles += last.get(i).getCount();
-        data.setInteger("output",bottles);
         listed.clear();
         listedLevels.clear();
         if (view == View.RECIPES) {
@@ -167,7 +164,9 @@ public final class ItemsContainer extends Container {
             data.setBoolean("ready",quote.canBrew(formula));
             data.setTag("costs",costRows(formula,quote.available));
         }
-        if (data.hasKey("ready")) {
+        if (data.hasKey("ready") && LOG.isDebugEnabled()) {
+            int bottles = 0;
+            for (int i=StandStorage.INPUTS;i<last.size();i++) bottles += last.get(i).getCount();
             LOG.debug("Preview player={} window={} stand={} formula={} ticket={} ready={} costs={} output={}",
                     owner.getName(), windowId, stand.getPos(), data.getString("id"), data.getLong("ticket"),
                     data.getBoolean("ready"), data.getTag("costs"), bottles);
